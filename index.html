@@ -31,7 +31,7 @@
 <div class="card"><div class="dashboard"><div class="stat">Total Sales<strong id="totalSales">0</strong></div><div class="stat">Total Purchases<strong id="totalPurchases">0</strong></div><div class="stat">Expenses<strong id="totalExpenses">0</strong></div><div class="stat">Balance<strong id="balance">0</strong></div><div class="stat">Final Balance<strong id="finalBalance">0</strong></div></div></div>
 
 <div id="inventory" class="card hidden"><h2>Inventory</h2><p>Products and stock management.</p><form id="inventoryForm"><div class="form-grid"><div><label>Product Name</label><input id="inv_name" required></div><div><label>Category</label><input id="inv_category"></div><div><label>Quantity</label><input id="inv_quantity" type="number" min="0" value="0" required></div><div><label>Buying Price</label><input id="inv_buying_price" type="number" min="0" step="0.01" value="0"></div><div><label>Wholesale Selling Price (BIF TTC)</label><input id="inv_wholesale_price" type="number" min="0" step="0.01" value="0" required></div><div><label>Retail Selling Price (BIF TTC)</label><input id="inv_retail_price" type="number" min="0" step="0.01" value="0" required></div></div><button class="btn" type="submit">Save Product</button><button class="btn secondary" type="button" onclick="loadInventory()">Refresh Inventory</button></form><div id="inventoryMessage" class="message"></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Quantity</th><th>Buying Price</th><th>Wholesale Price (BIF TTC)</th><th>Retail Price (BIF TTC)</th><th>Stock Value</th></tr></thead><tbody id="inventoryTableBody"></tbody></table></div></div>
-  
+<div id="garage" class="card hidden"></div>  
 
 
 
