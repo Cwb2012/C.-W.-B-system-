@@ -1835,10 +1835,127 @@ function saveWebsite(){let url=document.getElementById('website_url').value.trim
 function loadWebsite(){const input=document.getElementById('website_url'),status=document.getElementById('websiteStatus');if(!input||!status)return;const url=localStorage.getItem('cwb_website')||'';if(url){input.value=url;status.innerHTML='Saved website: <b>'+esc(url)+'</b>'}else{status.textContent='No website saved yet.'}}
 function openSavedWebsite(){const url=localStorage.getItem('cwb_website');if(!url){msg('websiteMessage','No website saved yet.',true);return}window.open(url,'_blank','noopener,noreferrer')}
 // SOCIAL
-const socialPlatforms=[['Facebook','facebook'],['Instagram','instagram'],['WhatsApp','whatsapp'],['TikTok','tiktok'],['YouTube','youtube']];
-function loadSocial(){const box=document.getElementById('socialBoxes');if(!box)return;box.innerHTML=socialPlatforms.map(([name,key])=>{const saved=localStorage.getItem('cwb_social_'+key)||'';return `<div class="connection-box"><div class="social-title">${name}</div><div class="connection-row"><div class="input-area"><label>${name} Link</label><input id="social_${key}" type="url" placeholder="https://..." value="${esc(saved)}"></div><div class="connection-actions"><button class="btn" type="button" onclick="saveSocial('${key}')">Save</button><button class="btn secondary" type="button" onclick="openSocial('${key}')">Open</button></div></div></div>`}).join('')}
-function saveSocial(key){const input=document.getElementById('social_'+key);if(!input)return;let url=input.value.trim();if(!url){msg('socialMessage','Please enter the social media link.',true);return}if(!/^https?:\/\//i.test(url))url='https://'+url;localStorage.setItem('cwb_social_'+key,url);msg('socialMessage','Social connection saved successfully.');loadSocial()}
-function openSocial(key){const url=localStorage.getItem('cwb_social_'+key);if(!url){msg('socialMessage','No link saved for this platform.',true);return}window.open(url,'_blank','noopener,noreferrer')}
+
+const socialPlatforms=[
+  ['Facebook','facebook'],
+  ['Instagram','instagram'],
+  ['WhatsApp','whatsapp'],
+  ['TikTok','tiktok'],
+  ['YouTube','youtube']
+];
+
+async function loadSocial(){
+  const box=document.getElementById('socialBoxes');
+  if(!box)return;
+
+  box.innerHTML='<p>Loading social connections...</p>';
+
+  const db=window.cwbSupabaseClient;
+  if(!db){
+    msg('socialMessage','Supabase connection unavailable.',true);
+    return;
+  }
+
+  const {data,error}=await db
+    .from('cwb_social_connections')
+    .select('platform,url');
+
+  if(error){
+    console.error('Social loading error:',error);
+    msg('socialMessage','Unable to load social links.',true);
+    box.innerHTML='';
+    return;
+  }
+
+  const saved={};
+  (data||[]).forEach(item=>{
+    saved[item.platform]=item.url;
+  });
+
+  box.innerHTML=socialPlatforms.map(([name,key])=>{
+    const url=saved[key]||'';
+    return `<div class="connection-box">
+      <div class="social-title">${name}</div>
+      <div class="connection-row">
+        <div class="input-area">
+          <label>${name} Link</label>
+          <input id="social_${key}" type="url"
+            placeholder="https://..."
+            value="${esc(url)}">
+        </div>
+        <div class="connection-actions">
+          <button class="btn" type="button"
+            onclick="saveSocial('${key}')">Save</button>
+          <button class="btn secondary" type="button"
+            onclick="openSocial('${key}')">Open</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function saveSocial(key){
+  const input=document.getElementById('social_'+key);
+  if(!input)return;
+
+  let url=input.value.trim();
+
+  if(!url){
+    msg('socialMessage','Please enter the social media link.',true);
+    return;
+  }
+
+  if(!/^https?:\/\//i.test(url))url='https://'+url;
+
+  try{
+    const db=window.cwbSupabaseClient;
+    if(!db)throw new Error('Supabase connection unavailable.');
+
+    const {error}=await db
+      .from('cwb_social_connections')
+      .upsert({
+        platform:key,
+        url:url,
+        updated_at:new Date().toISOString()
+      },{onConflict:'platform'});
+
+    if(error)throw error;
+
+    msg('socialMessage','Social connection saved successfully.');
+    await loadSocial();
+
+  }catch(error){
+    console.error('Social save error:',error);
+    msg('socialMessage','Unable to save social link: '+error.message,true);
+  }
+}
+
+async function openSocial(key){
+  try{
+    const db=window.cwbSupabaseClient;
+    if(!db)throw new Error('Supabase connection unavailable.');
+
+    const {data,error}=await db
+      .from('cwb_social_connections')
+      .select('url')
+      .eq('platform',key)
+      .maybeSingle();
+
+    if(error)throw error;
+
+    if(!data||!data.url){
+      msg('socialMessage','No link saved for this platform.',true);
+      return;
+    }
+
+    window.open(data.url,'_blank','noopener,noreferrer');
+
+  }catch(error){
+    console.error('Social open error:',error);
+    msg('socialMessage','Unable to open social link.',true);
+  }
+}
+
 // SCAN & PAY
 function updatePaymentMethod(){const method=document.getElementById('qr_method'),bank=document.getElementById('qr_bank_box'),label=document.getElementById('qr_account_label');if(!method||!bank||!label)return;if(method.value==='Bank'){bank.style.display='block';label.textContent='Bank Account Number'}else{bank.style.display='none';label.textContent='Payment Account / Number'}}
 const qrMethod=document.getElementById('qr_method');if(qrMethod)qrMethod.addEventListener('change',updatePaymentMethod);
