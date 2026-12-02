@@ -1988,7 +1988,7 @@ notify(
   await showQuotes();
 });
 } 
-  /* =====================================================
+    /* =====================================================
      3. CONTRE-EXPERTISE ASSURANCE
   ===================================================== */
 
@@ -2015,7 +2015,6 @@ notify(
           ["En attente", "En cours", "Terminé"])}
       `, "Enregistrer la contre-expertise")}
 
-      
       <h3>Dossiers enregistrés</h3>
       ${tableBox(
         ["Numéro", "Assurance", "Référence", "Approuvé", "Décision", "Actions"],
@@ -2034,7 +2033,7 @@ notify(
         `)
       )}
     `);
-     
+
     bindForm(async values => {
       const saved = await saveRow(TABLES.insurance, {
         insurance_company: values.insurance_company,
@@ -2055,40 +2054,39 @@ notify(
 
       await showInsurance();
     });
+
+    const page = root.querySelector("#cwbGaragePage");
+
+    if (page) {
+      page.addEventListener("click", event => {
+        const button = event.target.closest("[data-open-insurance]");
+        if (!button) return;
+
+        const review = rows[Number(button.dataset.openInsurance)];
+
+        if (!review) {
+          notify("Contre-expertise introuvable.", true);
+          return;
+        }
+
+        notify("Dossier sélectionné : " + (review.review_number || ""));
+      });
+
+      page.addEventListener("click", event => {
+        const button = event.target.closest("[data-print-insurance]");
+        if (!button) return;
+
+        const review = rows[Number(button.dataset.printInsurance)];
+
+        if (!review) {
+          notify("Contre-expertise introuvable.", true);
+          return;
+        }
+
+        printGarageDocument("insurance", review);
+      });
+    }
   }
-  // OUVRIR UNE CONTRE-EXPERTISE
-page.addEventListener("click", async event => {
-  const button = event.target.closest("[data-open-insurance]");
-  if (!button) return;
-
-  const index = Number(button.dataset.openInsurance);
-  const rows = await getRows(TABLES.insurance, "created_at");
-  const review = rows[index];
-
-  if (!review) {
-    notify("Contre-expertise introuvable.", true);
-    return;
-  }
-
-  notify("Dossier sélectionné : " + (review.review_number || ""));
-});
-
-// IMPRIMER UNE CONTRE-EXPERTISE
-page.addEventListener("click", async event => {
-  const button = event.target.closest("[data-print-insurance]");
-  if (!button) return;
-
-  const index = Number(button.dataset.printInsurance);
-  const rows = await getRows(TABLES.insurance, "created_at");
-  const review = rows[index];
-
-  if (!review) {
-    notify("Contre-expertise introuvable.", true);
-    return;
-  }
-
-  printGarageDocument("insurance", review);
-});
 
   /* =====================================================
      4. ACTIVITES GARAGE
@@ -2375,7 +2373,7 @@ const balance = Math.max(0, total - paid);
       return;
     }
 
-    const taxAmount = Math.round(subtotalHT * taxRate) / 100;
+    const taxAmount = Math.round(subtotalHT * taxRate / 100);
     const totalTTC = subtotalHT + taxAmount;
 
     const paymentStatus = values.Payment_status || "Unpaid";
@@ -2412,67 +2410,7 @@ const balance = Math.max(0, total - paid);
       }
     }
 
-    const saved = await saveRow(TABLES.jobs, {
-      customer_name: values.customer_name,
-      customer_phone: values.customer_phone || null,
-
-      Vehicle_name: values.Vehicle_name || null,
-      Vehicle_model: values.Vehicle_model || null,
-      Vehicle_plate: values.Vehicle_plate || null,
-
-      quotation_number: values.quotation_number || null,
-
-      Job_description: values.Job_description,
-      repaire_descrption: values.Job_description,
-
-      mechanic_name: values.mechanic_name || null,
-      machanic_name: values.mechanic_name || null,
-
-      parts_cost: parts,
-      labor_cost: labour,
-
-      garage_subtotal_ht: subtotalHT,
-      garage_tax_rate: taxRate,
-      garage_tax_amount: taxAmount,
-      garage_total_ttc: totalTTC,
-
-      estimated_cost: totalTTC,
-      Job_cost: totalTTC,
-      cost: totalTTC,
-
-      paid_amount: paidAmount,
-
-      estimated_completion_date:
-        values.estimated_completion_date || null,
-
-      Priority: values.Priority,
-
-      Job_status: values.Job_status,
-      status: values.Job_status,
-
-      Payment_status: paymentStatus,
-
-      Notes: values.Notes || null,
-
-      Job_date: today()
-    });
-
-    notify(
-      "Activité enregistrée. Numéro généré par Supabase : " +
-      (saved.job_number || saved.Job_number || "voir la fiche")
-    );
-
-    if (typeof window.cwbLoadGarageFinancials === "function") {
-      try {
-        await window.cwbLoadGarageFinancials();
-      } catch (error) {
-        console.error("Garage financial update:", error);
-      }
-    }
-
-    await showJobs();
-  });
-}
+    
 
 
       
@@ -2483,7 +2421,7 @@ const balance = Math.max(0, total - paid);
 
   
 async function showInvoices() {
-  const rows = await getRows(TABLES.jobs, "Created_at");
+  const rows = await getRows(TABLES.jobs, "created_at");
 
   const invoices = rows.filter(r =>
     r.invoice_number || r.Invoice_number
