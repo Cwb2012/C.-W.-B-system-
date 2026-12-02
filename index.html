@@ -2973,6 +2973,17 @@ if(document.readyState==="loading"){
 <script src="./china-dubai-import-module.js?v=20261124-2"></script>
 <script src="./china-dubai-import-module.js"></script>
 <script
+  <script>
+window.addEventListener("error", function(event) {
+  if (event.filename && event.filename.includes("garage-module.js")) {
+    alert(
+      "ERREUR GARAGE : " + event.message +
+      "\nLigne : " + event.lineno
+    );
+    console.error("Erreur Garage :", event);
+  }
+});
+</script>
   src="./garage-module.js?v=20261202-1"
   onload="alert('Garage JS chargé. Initialisation : ' + typeof window.cwbGarageInit)"
   onerror="alert('Impossible de télécharger garage-module.js')">
