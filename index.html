@@ -2972,8 +2972,7 @@ if(document.readyState==="loading"){
 </script>
 <script src="./china-dubai-import-module.js?v=20261124-2"></script>
 <script src="./china-dubai-import-module.js"></script>
-<script
-  <script>
+<script>
 window.addEventListener("error", function(event) {
   if (event.filename && event.filename.includes("garage-module.js")) {
     alert(
@@ -2984,22 +2983,14 @@ window.addEventListener("error", function(event) {
   }
 });
 </script>
+
+<script
   src="./garage-module.js?v=20261202-1"
   onload="alert('Garage JS chargé. Initialisation : ' + typeof window.cwbGarageInit)"
   onerror="alert('Impossible de télécharger garage-module.js')">
 </script>
-<script src="./garage-financial-bridge.js"></script>
 
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(function (error) {
-        console.error("C.W.B service worker registration failed:", error);
-      });
-  });
-}
-</script>
+<script src="./garage-financial-bridge.js"></script>
 
 <script>
 let cwbInstallPrompt = null;
