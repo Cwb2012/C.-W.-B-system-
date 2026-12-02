@@ -1909,9 +1909,12 @@ async function loadSocial(){
 
   } catch(error) {
     console.error('Social loading error:',error);
-    box.innerHTML='<p>Unable to load social connections. Please try again.</p>';
-    msg('socialMessage','Unable to load social links. Check your connection.',true);
 
+    box.textContent =
+      'Social error: ' + (error.message || String(error));
+
+    msg('socialMessage',
+      'Unable to load social links. Check your connection.',true);
   } finally {
     clearTimeout(timeoutId);
   }
