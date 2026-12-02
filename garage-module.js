@@ -2410,7 +2410,67 @@ const balance = Math.max(0, total - paid);
       }
     }
 
-    
+        const saved = await saveRow(TABLES.jobs, {
+      customer_name: values.customer_name,
+      customer_phone: values.customer_phone || null,
+
+      Vehicle_name: values.Vehicle_name || null,
+      Vehicle_model: values.Vehicle_model || null,
+      Vehicle_plate: values.Vehicle_plate || null,
+
+      quotation_number: values.quotation_number || null,
+
+      Job_description: values.Job_description,
+      repaire_descrption: values.Job_description,
+
+      mechanic_name: values.mechanic_name || null,
+      machanic_name: values.mechanic_name || null,
+
+      parts_cost: parts,
+      labor_cost: labour,
+
+      garage_subtotal_ht: subtotalHT,
+      garage_tax_rate: taxRate,
+      garage_tax_amount: taxAmount,
+      garage_total_ttc: totalTTC,
+
+      estimated_cost: totalTTC,
+      Job_cost: totalTTC,
+      cost: totalTTC,
+
+      paid_amount: paidAmount,
+
+      estimated_completion_date:
+        values.estimated_completion_date || null,
+
+      Priority: values.Priority,
+
+      Job_status: values.Job_status,
+      status: values.Job_status,
+
+      Payment_status: paymentStatus,
+
+      Notes: values.Notes || null,
+
+      Job_date: today()
+    });
+
+    notify(
+      "Activité enregistrée. Numéro généré par Supabase : " +
+      (saved.job_number || saved.Job_number || "voir la fiche")
+    );
+
+    if (typeof window.cwbLoadGarageFinancials === "function") {
+      try {
+        await window.cwbLoadGarageFinancials();
+      } catch (error) {
+        console.error("Garage financial update:", error);
+      }
+    }
+
+    await showJobs();
+  });
+}
 
 
       
