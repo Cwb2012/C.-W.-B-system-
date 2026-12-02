@@ -1848,6 +1848,13 @@ const socialPlatforms=[
 async function loadSocial(){
   const box=document.getElementById('socialBoxes');
   if(!box)return;
+    const socialPlatforms=[
+    ['Facebook','facebook'],
+    ['Instagram','instagram'],
+    ['WhatsApp','whatsapp'],
+    ['TikTok','tiktok'],
+    ['YouTube','youtube']
+  ];
 
   box.innerHTML='<p>Loading social connections...</p>';
 
