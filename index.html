@@ -1914,7 +1914,7 @@ async function loadSocial(){
       'Social error: ' + (error.message || String(error));
 
     msg('socialMessage',
-      'Unable to load social links. Check your connection.',true);
+  'Social error: ' + (error.message || String(error)),true);
   } finally {
     clearTimeout(timeoutId);
   }
