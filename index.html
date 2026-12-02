@@ -1844,6 +1844,7 @@ const socialPlatforms=[
   ['YouTube','youtube']
 ];
 
+
 async function loadSocial(){
   const box=document.getElementById('socialBoxes');
   if(!box)return;
@@ -1851,48 +1852,71 @@ async function loadSocial(){
   box.innerHTML='<p>Loading social connections...</p>';
 
   const db=window.cwbSupabaseClient;
+
   if(!db){
+    box.innerHTML='<p>Supabase connection unavailable.</p>';
     msg('socialMessage','Supabase connection unavailable.',true);
     return;
   }
 
-  const {data,error}=await db
-    .from('cwb_social_connections')
-    .select('platform,url');
+  let timeoutId;
 
-  if(error){
+  try {
+    const result = await Promise.race([
+      db.from('cwb_social_connections')
+        .select('platform,url'),
+
+      new Promise((_, reject)=>{
+        timeoutId=setTimeout(()=>{
+          reject(new Error('Social connections loading timeout.'));
+        },15000);
+      })
+    ]);
+
+    const {data,error}=result;
+
+    if(error) throw error;
+
+    const saved={};
+
+    (data||[]).forEach(item=>{
+      saved[item.platform]=item.url;
+    });
+
+    box.innerHTML=socialPlatforms.map(([name,key])=>{
+      const url=saved[key]||'';
+
+      return `<div class="connection-box">
+        <div class="social-title">${name}</div>
+        <div class="connection-row">
+          <div class="input-area">
+            <label>${name} Link</label>
+            <input id="social_${key}" type="url"
+              placeholder="https://..."
+              value="${esc(url)}">
+          </div>
+          <div class="connection-actions">
+            <button class="btn" type="button"
+              onclick="saveSocial('${key}')">Save</button>
+            <button class="btn secondary" type="button"
+              onclick="openSocial('${key}')">Open</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    msg('socialMessage','',false);
+
+  } catch(error) {
     console.error('Social loading error:',error);
-    msg('socialMessage','Unable to load social links.',true);
-    box.innerHTML='';
-    return;
+    box.innerHTML='<p>Unable to load social connections. Please try again.</p>';
+    msg('socialMessage','Unable to load social links. Check your connection.',true);
+
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  const saved={};
-  (data||[]).forEach(item=>{
-    saved[item.platform]=item.url;
-  });
-
-  box.innerHTML=socialPlatforms.map(([name,key])=>{
-    const url=saved[key]||'';
-    return `<div class="connection-box">
-      <div class="social-title">${name}</div>
-      <div class="connection-row">
-        <div class="input-area">
-          <label>${name} Link</label>
-          <input id="social_${key}" type="url"
-            placeholder="https://..."
-            value="${esc(url)}">
-        </div>
-        <div class="connection-actions">
-          <button class="btn" type="button"
-            onclick="saveSocial('${key}')">Save</button>
-          <button class="btn secondary" type="button"
-            onclick="openSocial('${key}')">Open</button>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
 }
+
 
 async function saveSocial(key){
   const input=document.getElementById('social_'+key);
