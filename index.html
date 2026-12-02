@@ -1836,13 +1836,6 @@ function loadWebsite(){const input=document.getElementById('website_url'),status
 function openSavedWebsite(){const url=localStorage.getItem('cwb_website');if(!url){msg('websiteMessage','No website saved yet.',true);return}window.open(url,'_blank','noopener,noreferrer')}
 // SOCIAL
 
-const socialPlatforms=[
-  ['Facebook','facebook'],
-  ['Instagram','instagram'],
-  ['WhatsApp','whatsapp'],
-  ['TikTok','tiktok'],
-  ['YouTube','youtube']
-];
 
 
 async function loadSocial(){
