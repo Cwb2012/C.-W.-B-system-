@@ -2481,7 +2481,7 @@ const balance = Math.max(0, total - paid);
 
   
 async function showInvoices() {
-  const rows = await getRows(TABLES.jobs, "created_at");
+  const rows = await getRows(TABLES.jobs, "Created_at");
 
   const invoices = rows.filter(r =>
     r.invoice_number || r.Invoice_number
