@@ -34,7 +34,109 @@
 <div id="garage" class="card hidden"></div>  
 
 
-<div id="sales" class="card hidden"><h2>Sales & Invoice</h2><p class="small">Sales are saved in Supabase. Product sales reduce Inventory; Service sales do not change stock. VAT: 18%.</p><form id="salesForm"><div class="form-grid"><div><label>Customer</label><input id="sale_customer"></div><div><label>Item Type</label><select id="sale_item_type" required><option value="PRODUCT">Product (deduct from stock)</option><option value="SERVICE">Service (no stock deduction)</option></select></div><div><label>Product / Service Name</label><input id="sale_product" required></div><div><label>Quantity</label><input id="sale_quantity" type="number" min="1" step="1" value="1" required></div><div><label>Invoice Number (leave blank for automatic number)</label><input id="sale_invoice"></div><div><label>Unit Price Before VAT (BIF)</label><input id="sale_amount" type="number" min="0" step="0.01" required></div><div><label>Payment Status</label><select id="sale_payment"><option>Paid</option><option>Partially Paid</option><option>Unpaid</option></select></div><div><label>Date</label><input id="sale_date" type="date"></div></div><button class="btn" type="submit">Save Sale & Generate Invoice</button></form><div id="salesMessage" class="message"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Product / Service</th><th>Qty</th><th>Unit Price Before VAT</th><th>Total TTC</th><th>Status</th><th>Action</th></tr></thead><tbody id="salesTableBody"></tbody></table></div></div>
+<div id="sales" class="card hidden">
+  <h2>Sales & Invoice</h2>
+  <p class="small">Sales are saved in Supabase. Product sales reduce Inventory; Service sales do not change stock. VAT: 18%.</p>
+
+  <form id="salesForm">
+    <div class="form-grid">
+      <div>
+        <label>Customer</label>
+        <input id="sale_customer">
+      </div>
+
+      <div>
+        <label>Invoice Number (leave blank for automatic number)</label>
+        <input id="sale_invoice">
+      </div>
+
+      <div>
+        <label>Payment Status</label>
+        <select id="sale_payment">
+          <option>Paid</option>
+          <option>Partially Paid</option>
+          <option>Unpaid</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Date</label>
+        <input id="sale_date" type="date">
+      </div>
+    </div>
+
+    <h3>Invoice Items</h3>
+
+    <div id="saleItemsContainer">
+      <div class="sale-item-row form-grid">
+        <div>
+          <label>Item Type</label>
+          <select class="sale-item-type">
+            <option value="PRODUCT">Product (deduct from stock)</option>
+            <option value="SERVICE">Service (no stock deduction)</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Product / Service Name</label>
+          <input class="sale-product" required>
+        </div>
+
+        <div>
+          <label>Quantity</label>
+          <input id="sale_quantity" class="sale-quantity" type="number" min="0.01" step="0.01" value="1" required>
+        </div>
+
+        <div>
+          <label>Price Type</label>
+          <select class="sale-price-type">
+            <option value="RETAIL">Retail</option>
+            <option value="WHOLESALE">Wholesale</option>
+            <option value="CUSTOM">Custom</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Unit Price Before VAT (BIF)</label>
+          <input class="sale-amount" type="number" min="0" step="0.01" required>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn secondary" type="button" onclick="addSaleItemRow()">+ Add Another Item</button>
+    <button class="btn secondary" type="button" onclick="previewSaleInvoice()">Preview Invoice</button>
+
+    <div id="saleInvoicePreview" class="message"></div>
+
+    <div id="saleInvoicePreviewArea" style="display:none;margin-top:20px">
+      <div id="saleInvoicePreviewContent"></div>
+      <button class="btn" type="button" onclick="window.print()">Print Invoice</button>
+    </div>
+
+    <button class="btn" type="submit">Save Sale & Generate Invoice</button>
+  </form>
+
+  <div id="salesMessage" class="message"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Invoice</th>
+          <th>Customer</th>
+          <th>Product / Service</th>
+          <th>Qty</th>
+          <th>Unit Price Before VAT</th>
+          <th>Total TTC</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="salesTableBody"></tbody>
+    </table>
+  </div>
+</div>
 
 <div id="purchases" class="card hidden"><h2>Purchases & Suppliers</h2><form id="purchaseForm"><div class="form-grid"><div><label>Supplier</label><input id="purchase_supplier"></div><div><label>Product</label><input id="purchase_product" required></div><div><label>Amount</label><input id="purchase_amount" type="number" min="0" step="0.01" required></div><div><label>Payment Status</label><select id="purchase_payment"><option>Paid</option><option>Partially Paid</option><option>Unpaid</option></select></div><div><label>Date</label><input id="purchase_date" type="date"></div></div><button class="btn" type="submit">Save Purchase</button></form><div id="purchaseMessage" class="message"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Supplier</th><th>Product</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="purchaseTableBody"></tbody></table></div></div>
 
@@ -843,8 +945,8 @@ if (salesForm) {
           throw new Error('Invalid item type on line ' + (index + 1) + '.');
         }
 
-        if (!Number.isInteger(quantity) || quantity < 1) {
-          throw new Error('Invalid quantity on line ' + (index + 1) + '.');
+        if (!Number.isFinite(quantity) || quantity <= 0) {
+        throw new Error('Invalid quantity on line ' + (index + 1) + '.');
         }
 
         if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
