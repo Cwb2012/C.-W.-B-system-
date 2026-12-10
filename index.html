@@ -146,7 +146,7 @@
 
     <div id="saleInvoicePreviewArea" style="display:none;margin-top:20px">
       <div id="saleInvoicePreviewContent"></div>
-      <button class="btn" type="button" onclick="window.print()">Print Invoice</button>
+      <button class="btn" type="button" onclick="printSaleInvoicePreview()">Print Invoice</button>
     </div>
 
     <button class="btn" type="submit">Save Sale & Generate Invoice</button>
@@ -795,7 +795,7 @@ function previewSaleInvoice() {
   const content = document.getElementById('saleInvoicePreviewContent');
 
   content.innerHTML = `
-    <div style="padding:20px;border:1px solid #ccc;background:white;color:#111">
+    <div style="padding:20px;border:1px solid #ccc;background:transparent;color:#111">
       <h2 style="text-align:center">C.W.B System</h2>
       <h3 style="text-align:center">Camel Work and Business company</h3>
       <p style="text-align:center">Better Quality is our priority</p>
@@ -841,6 +841,117 @@ function previewSaleInvoice() {
     behavior: 'smooth',
     block: 'start'
   });
+}
+
+function printSaleInvoicePreview() {
+  const content = document.getElementById('saleInvoicePreviewContent');
+
+  if (!content || !content.innerHTML.trim()) {
+    alert('Please generate the invoice preview first.');
+    return;
+  }
+
+  const popup = window.open('', '_blank', 'width=900,height=850');
+
+  if (!popup) {
+    alert('Please allow pop-ups to print the invoice.');
+    return;
+  }
+
+  popup.onload = function () {
+    const watermark = popup.document.getElementById('cwbWatermark');
+
+    const printInvoice = function () {
+      popup.focus();
+      popup.print();
+    };
+
+    if (watermark && !watermark.complete) {
+      watermark.onload = printInvoice;
+      watermark.onerror = printInvoice;
+    } else {
+      printInvoice();
+    }
+  };
+
+  popup.document.open();
+  popup.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>C.W.B Sales Invoice</title>
+      <style>
+        @page {
+          size: A4;
+          margin: 15mm;
+        }
+
+        body {
+          margin: 0;
+          padding: 15px;
+          background: transparent;
+          color: #111;
+          font-family: Arial, sans-serif;
+        }
+
+        .invoice-shell {
+          position: relative;
+          min-height: 250mm;
+          background: transparent;
+        }
+
+        #cwbWatermark {
+          position: absolute;
+          width: 280px;
+          max-width: 65%;
+          left: 50%;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          opacity: 0.07;
+          z-index: 0;
+          pointer-events: none;
+        }
+
+        .invoice-content {
+          position: relative;
+          z-index: 1;
+        }
+
+        .invoice-content > div {
+          background: transparent !important;
+        }
+
+        table {
+          page-break-inside: auto;
+        }
+
+        tr {
+          page-break-inside: avoid;
+        }
+
+        @media print {
+          body {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="invoice-shell">
+        <img
+          id="cwbWatermark"
+          src="https://cwb2012.github.io/C.-W.-B-system-/file_000000009d80820694001bdae16e2e4b.png"
+          alt=""
+        >
+        <div class="invoice-content">
+          ${content.innerHTML}
+        </div>
+      </div>
+    </body>
+    </html>
+  `);
+  popup.document.close();
 }
 
 
