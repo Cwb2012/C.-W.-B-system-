@@ -738,21 +738,6 @@ function updateSaleInvoicePreview() {
   }
 }
 
-function previewSaleInvoice() {
-  const customer = document.getElementById('sale_customer').value.trim();
-  const invoiceNumber = document.getElementById('sale_invoice').value.trim();
-  const date = document.getElementById('sale_date').value || today();
-
-  if (!customer) {
-    msg('salesMessage', 'Please enter the customer name.', true);
-    document.getElementById('sale_customer').focus();
-    return;
-  }
-
-  const rows = document.querySelectorAll(
-    '#saleItemsContainer .sale-item-row'
-  );
-
   let subtotal = 0;
   let itemsHTML = '';
 
@@ -795,7 +780,7 @@ function previewSaleInvoice() {
   const content = document.getElementById('saleInvoicePreviewContent');
 
   content.innerHTML = `
-    <div style="padding:20px;border:1px solid #ccc;background:transparent;color:#111">
+    <div style="padding:20px;border:1px solid #1F4E79;background:transparent;color:#111">
       <h2 style="text-align:center">C.W.B System</h2>
       <h3 style="text-align:center">Camel Work and Business company</h3>
       <p style="text-align:center">Better Quality is our priority</p>
@@ -928,6 +913,22 @@ function printSaleInvoicePreview() {
         tr {
           page-break-inside: avoid;
         }
+        .invoice-content h1 {
+  color: #1F4E79 !important;
+}
+
+.invoice-content th {
+  background: #1F4E79 !important;
+  color: #FFFFFF !important;
+}
+
+.invoice-content td {
+  color: #222222 !important;
+}
+
+.invoice-content h2 {
+  color: #C00000 !important;
+}
 
         @media print {
           body {
