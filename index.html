@@ -737,7 +737,20 @@ function updateSaleInvoicePreview() {
       'Total TTC: <strong>' + money(total) + ' BIF</strong>';
   }
 }
+function previewSaleInvoice() {
+  const rows = document.querySelectorAll(
+    '#saleItemsContainer .sale-item-row'
+  );
 
+  const invoiceNumber =
+    document.getElementById('sale_invoice').value.trim();
+
+  const customer =
+    document.getElementById('sale_customer').value.trim() ||
+    'Walk-in Customer';
+
+  const date =
+    document.getElementById('sale_date').value || today();
   let subtotal = 0;
   let itemsHTML = '';
 
