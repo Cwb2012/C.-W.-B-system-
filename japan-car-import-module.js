@@ -165,15 +165,7 @@
     if (dashboard) dashboard.appendChild(section);
     else document.body.appendChild(section);
 
-    const dashboardGrid = document.querySelector(".dashboard");
-    if (dashboardGrid && !byId("japanimportNav")) {
-      const button = document.createElement("button");
-      button.type = "button"; button.className = "module"; button.id = "japanimportNav";
-      button.textContent = "Japanese Cars Import";
-      button.onclick = () => window.showModule ? window.showModule("japanimport") : showPanel();
-      dashboardGrid.appendChild(button);
-    }
-
+    
     byId("jciOrderForm").addEventListener("submit", saveOrder);
     byId("jciPhotos").addEventListener("change", previewPhotos);
     byId("jciSearchBtn").onclick = loadOrders;
