@@ -61,7 +61,7 @@
 <div class="container">
 <div id="dashboardMenu" class="card"><h2>Business Dashboard</h2>
 <button class="module" onclick="showModule('accounting')">Accounting</button><button class="module" onclick="showModule('payroll')">Payroll</button><button class="module" onclick="showModule('inventory')">Inventory</button><button class="module" onclick="showModule('sales')">Sales & Invoice</button><button class="module" onclick="showModule('purchases')">Purchases</button><button class="module" onclick="showModule('partners')">Customers & Partners</button><button class="module" onclick="showModule('expenses')">Expenses</button><button class="module" onclick="showModule('garage')">Garage Activities</button><button class="module" onclick="showModule('planner')">Business Planner</button><button class="module" onclick="showModule('reports')">Reports</button><button class="module" onclick="showModule('scanpay')">Scan & Pay</button><button class="module" onclick="showModule('website')">Website</button><button class="module" onclick="showModule('social')">Social Connections</button>
-<!-- Japan Car Import masqué temporairement -->
+<button class="module" onclick="showModule('japanimport')">Japanese Cars Import</button>
 <button class="module" onclick="showModule('chinadubai')">China & Dubai Import</button>
 </div></div>
 <div id="dashboardStats" class="card"><div class="dashboard"><div class="stat">Total Sales
@@ -3267,6 +3267,7 @@ if(document.readyState==="loading"){
 })();
 </script>
 <script src="./china-dubai-import-module.js?v=20261124-2"></script>
+<script src="./japan-car-import-module.js?v=20261213-2"></script>
 <script>
 window.addEventListener("error", function(event) {
   if (event.filename && event.filename.includes("garage-module.js")) {
