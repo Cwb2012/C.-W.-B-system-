@@ -85,9 +85,16 @@
         #japanCarImportModule .jci-muted{font-size:12px;color:#6b7280}
         @media(max-width:600px){#japanCarImportModule .jci-grid{grid-template-columns:1fr}}
       </style>
-      <h2>Japanese Cars Import</h2>
-      <p>Vehicle records, five gallery photos, private documents, customer payments, commission and DHL tracking.</p>
-      <div id="jciMessage" style="display:none;padding:10px;border-radius:7px;margin:10px 0"></div>
+        <div style="background:linear-gradient(120deg,#b91c1c,#f97316,#1d4ed8);color:white;padding:16px;border-radius:10px;text-align:center">
+  <h2 style="margin:0;color:white">C.W.B System</h2>
+  <h3 style="margin:5px 0;color:white">Camel Work and Business Company</h3>
+  <p>Bujumbura, Chaussée du Peuple Murundi No. 54</p>
+  <p>Tél. : 67481564 / 62180032 | RC : 0056983/24</p>
+  <strong>Better Quality is our priority</strong>
+  <hr>
+  <h3 style="color:white">JAPANESE CARS IMPORT</h3>
+</div>
+<p>Vehicle records, five gallery photos, private documents, customer payments, commission and DHL tracking.</p>   <div id="jciMessage" style="display:none;padding:10px;border-radius:7px;margin:10px 0"></div>
       <form id="jciOrderForm">
         <input type="hidden" id="jciOrderId">
         <div class="jci-grid">
