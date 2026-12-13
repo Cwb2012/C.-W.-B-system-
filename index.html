@@ -301,11 +301,7 @@ function showModule(id) {
         window.cwbJapanCarImportInit();
     }
 
-    // Hide all modules
-    document.querySelectorAll('.card[id]').forEach(el => {
-        el.classList.add('hidden');
-    });
-
+    
     // Select the correct module
     let targetId = id;
 
@@ -321,6 +317,10 @@ function showModule(id) {
         console.error('C.W.B module not found:', targetId);
         return;
     }
+    // Hide all modules
+    document.querySelectorAll('.card[id]').forEach(el => {
+        el.classList.add('hidden');
+    });
 
     target.classList.remove('hidden');
 
