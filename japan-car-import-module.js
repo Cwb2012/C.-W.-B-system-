@@ -198,7 +198,6 @@
     return text.includes("CEO");
   }
             
-      let query = sb.from(TABLE).select("*").order("created_at", { ascending: false }).limit(300);
         async function uploadFile(file, orderKey, category, index) {
     const sb = client();
     if (!sb) throw new Error("Supabase is not connected. Please sign in first.");
