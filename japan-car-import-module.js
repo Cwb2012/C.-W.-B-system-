@@ -236,13 +236,16 @@
     else notice(files.length ? `${files.length} photo(s) selected.` : "No new photos selected.", false);
   }
 
+  
   async function saveOrder(event) {
     event.preventDefault();
     const sb = client();
-    if (!sb) return notice("Supabase is not connected. Sign in and check window.cwbSupabaseClient.", true);
+    if (!sb) return notice("Supabase is not connected. Sign in first.", true);
+
     const id = byId("jciOrderId").value || null;
     const photoFiles = Array.from(byId("jciPhotos").files || []);
     const documentFiles = Array.from(byId("jciDocuments").files || []);
+
     if (photoFiles.length > PHOTO_COUNT) return notice("Please select no more than five photos.", true);
     if (!id && photoFiles.length !== PHOTO_COUNT) return notice("Please select exactly five photos for a new vehicle.", true);
     if (id && photoFiles.length && photoFiles.length !== PHOTO_COUNT) return notice("When replacing photos, select all five photos.", true);
@@ -251,6 +254,7 @@
     const parsed = getNotesParts(existing?.notes || "");
     let files = parsed.files;
     const vin = byId("jciVin").value.trim();
+
     if (!vin) return notice("Chassis number / VIN is required.", true);
 
     const payload = {
@@ -268,59 +272,94 @@
       dhl_status: byId("jciDhlStatus").value,
       updated_at: new Date().toISOString()
     };
-    if (existing && payload.dhl_status === "Received in Burundi" && existing.dhl_status !== payload.dhl_status && !isCEO()) {
+
+    if (existing && payload.dhl_status === "Received in Burundi" &&
+        existing.dhl_status !== payload.dhl_status && !isCEO()) {
       return notice("Only the CEO can mark DHL documents as received in Burundi.", true);
     }
-    notice("Saving record and private files…", false);
+
+    let orderId = id;
+    let newOrderCreated = false;
+    const notesText = byId("jciNotes").value;
+
+    notice("Saving vehicle record and private files…", false);
+
     try {
-      let orderKey = id || "new-" + crypto.randomUUID();
+      // STEP 1: Create the order FIRST, so Storage RLS can verify its ID.
+      if (!orderId) {
+        const { data, error } = await sb.from(TABLE)
+          .insert({
+            ...payload,
+            photo_url: null,
+            notes: withFiles(notesText, files)
+          })
+          .select("id")
+          .single();
+
+        if (error) throw new Error("Vehicle record insert failed: " + error.message);
+
+        orderId = data.id;
+        newOrderCreated = true;
+        byId("jciOrderId").value = orderId;
+      }
+
+      // STEP 2: Upload files inside the real order ID folder.
       if (photoFiles.length) {
         const uploadedPhotos = [];
-        for (let i = 0; i < photoFiles.length; i++) uploadedPhotos.push(await uploadFile(photoFiles[i], orderKey, "photos", i + 1));
+        for (let i = 0; i < photoFiles.length; i++) {
+          uploadedPhotos.push(
+            await uploadFile(photoFiles[i], orderId, "photos", i + 1)
+          );
+        }
         files.photos = uploadedPhotos;
       }
+
       if (documentFiles.length) {
         const uploadedDocs = [];
-        for (let i = 0; i < documentFiles.length; i++) uploadedDocs.push(await uploadFile(documentFiles[i], orderKey, "documents", i + 1));
+        for (let i = 0; i < documentFiles.length; i++) {
+          uploadedDocs.push(
+            await uploadFile(documentFiles[i], orderId, "documents", i + 1)
+          );
+        }
         files.documents = [...files.documents, ...uploadedDocs];
       }
-      payload.photo_url = files.photos[0]?.path || existing?.photo_url || null;
-      payload.notes = withFiles(byId("jciNotes").value, files);
 
-      let result;
-      if (id) {
-        result = await sb.from(TABLE).update(payload).eq("id", id).select().single();
-      } else {
-        result = await sb.from(TABLE).insert(payload).select().single();
-        if (!result.error && result.data && orderKey.startsWith("new-")) {
-          // Move uploaded objects from temporary folder to the actual order ID folder.
-          // Storage policies may prohibit moving; if so paths remain valid in the temporary folder.
-          const newId = result.data.id;
-          const moveEntries = [];
-                    for (const f of [...files.photos, ...files.documents]) {
-            if (f.path.startsWith(orderKey + "/")) {
-              const newPath = `${newId}/${f.path.split("/").slice(1).join("/")}`;
-              const moved = await sb.storage.from(BUCKET).move(f.path, newPath);
-              if (!moved.error) { f.path = newPath; moveEntries.push(true); }
-            }
-          }
-          if (moveEntries.length) {
-            payload.photo_url = files.photos[0]?.path || null;
-            payload.notes = withFiles(byId("jciNotes").value, files);
-            result = await sb.from(TABLE).update({ photo_url: payload.photo_url, notes: payload.notes }).eq("id", newId).select().single();
-          }
-        }
+      // STEP 3: Save the private file paths in the vehicle record.
+      const finalPayload = {
+        ...payload,
+        photo_url: files.photos[0]?.path || existing?.photo_url || null,
+        notes: withFiles(notesText, files)
+      };
+
+      const { error: updateError } = await sb.from(TABLE)
+        .update(finalPayload)
+        .eq("id", orderId);
+
+      if (updateError) {
+        throw new Error("Vehicle exists, but saving its file information failed: " + updateError.message);
       }
-      if (result.error) throw result.error;
-      selectedOrder = result.data;
-      notice("Vehicle record saved successfully.", false);
+
+      selectedOrder = { ...(existing || {}), ...finalPayload, id: orderId };
+
+      notice("Vehicle record and private files saved successfully.", false);
       await loadOrders(true);
-      await selectOrder(result.data.id);
+      await selectOrder(orderId);
+
     } catch (err) {
       console.error("Japanese Cars Import save error:", err);
-      notice("Could not save: " + (err.message || String(err)) + ". Check Supabase table grants and private-bucket policies.", true);
+
+      if (newOrderCreated && orderId) {
+        byId("jciOrderId").value = orderId;
+        notice(
+          "Vehicle record was created, but a file or final update failed. Do not register the vehicle again. Order ID: " + orderId + ". Details: " + (err.message || String(err)),
+          true
+        );
+      } else {
+        notice("Could not save: " + (err.message || String(err)), true);
+      }
     }
   }
+
 
   async function loadOrders(showAll) {
     const sb = client();
