@@ -1,185 +1,597 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111827">
-<title>Camel Work and Business company</title>
-
-<link rel="icon" type="image/png"
-href="./file_000000009d80820694001bdae16e2e4b.png">
+<meta name="description" content="Camel Work and Business Company, Bujumbura, Burundi. Automotive paint, spare parts, vehicle imports from Japan and Dubai, vehicle finishing and business planning.">
+<title>Camel Work and Business Company | C.W.B</title>
+<link rel="icon" type="image/png" href="./file_000000009d80820694001bdae16e2e4b.png">
 
 <style>
+:root{
+--navy:#111827;
+--red:#b91c1c;
+--orange:#f59e0b;
+--white:#fff;
+--muted:#64748b;
+}
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
 margin:0;
 font-family:Arial,sans-serif;
 background:#f3f4f6;
-color:#111827
+color:#111827;
+}
+a{color:inherit}
+.topbar{
+background:var(--navy);
+color:white;
+padding:9px 5%;
+display:flex;
+justify-content:space-between;
+gap:12px;
+flex-wrap:wrap;
+font-size:13px;
 }
 header{
-background:linear-gradient(135deg,#111827,#b91c1c);
+background:linear-gradient(135deg,#111827,#7f1d1d);
 color:white;
-text-align:center;
-padding:30px 18px
+padding:22px 5%;
+display:flex;
+align-items:center;
+justify-content:center;
+gap:18px;
+text-align:left;
 }
 .logo{
-width:100px;
-height:100px;
+width:86px;
+height:86px;
 object-fit:contain;
 background:white;
-border-radius:20px;
-padding:7px
+border-radius:16px;
+padding:6px;
 }
-h1{margin:12px 0 5px;font-size:28px}
-.tagline{margin:0;font-size:14px}
+.brand h1{
+margin:0 0 7px;
+font-size:clamp(21px,4vw,32px);
+}
+.brand p{
+margin:0;
+color:#fbbf24;
+font-weight:bold;
+}
 nav{
-background:#111827;
-padding:13px;
-text-align:center;
+background:#0b1220;
+color:white;
 position:sticky;
 top:0;
-z-index:5
+z-index:20;
+display:flex;
+align-items:center;
+justify-content:center;
+gap:18px;
+padding:13px 12px;
+flex-wrap:wrap;
 }
 nav a{
-color:white;
 text-decoration:none;
-margin:0 9px;
-font-size:13px
+font-size:14px;
+font-weight:bold;
+}
+nav a:hover{color:#fbbf24}
+.lang{
+margin-left:8px;
+background:white;
+color:#111827;
+border:0;
+border-radius:7px;
+padding:8px;
+font-weight:bold;
 }
 .hero{
-padding:50px 20px;
-text-align:center;
-background:white
+position:relative;
+min-height:470px;
+overflow:hidden;
+background:#111827;
+color:white;
 }
-.hero h2{
-font-size:30px;
-margin:0 0 12px
+.slide{
+position:absolute;
+inset:0;
+opacity:0;
+transition:opacity 1s ease;
+background-size:cover;
+background-position:center;
+display:flex;
+align-items:center;
 }
-.hero p{
-max-width:680px;
-margin:auto;
+.slide.active{opacity:1}
+.slide:before{
+content:"";
+position:absolute;
+inset:0;
+background:linear-gradient(90deg,rgba(8,15,30,.88),rgba(8,15,30,.48),rgba(8,15,30,.12));
+}
+.slide-content{
+position:relative;
+z-index:1;
+max-width:720px;
+padding:65px 7%;
+}
+.slide h2{
+font-size:clamp(30px,5vw,52px);
+line-height:1.08;
+margin:0 0 16px;
+}
+.slide p{
+font-size:clamp(16px,2vw,19px);
 line-height:1.6;
-color:#4b5563
+max-width:620px;
+margin:0;
 }
 .btn{
 display:inline-block;
-margin-top:22px;
-background:#b91c1c;
+margin-top:23px;
+background:var(--red);
 color:white;
-padding:13px 22px;
-border-radius:10px;
 text-decoration:none;
-font-weight:bold
+padding:14px 22px;
+border-radius:9px;
+font-weight:bold;
 }
+.btn:hover{background:#991b1b}
+.dots{
+position:absolute;
+z-index:3;
+bottom:18px;
+left:0;
+right:0;
+text-align:center;
+}
+.dot{
+display:inline-block;
+width:10px;
+height:10px;
+border-radius:50%;
+background:#ffffff80;
+margin:0 5px;
+}
+.dot.active{background:white}
 section{
-max-width:1050px;
+max-width:1120px;
 margin:auto;
-padding:38px 18px
+padding:54px 20px;
 }
 .section-title{
 text-align:center;
-margin-bottom:25px
+margin-bottom:28px;
+}
+.section-title h2{
+font-size:30px;
+margin:0 0 10px;
+color:var(--navy);
+}
+.section-title p{
+color:var(--muted);
+margin:0;
 }
 .services{
 display:grid;
-grid-template-columns:
-repeat(auto-fit,minmax(210px,1fr));
-gap:16px
+grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+gap:17px;
 }
 .card{
 background:white;
-padding:22px;
+padding:24px;
 border-radius:14px;
-box-shadow:0 3px 12px rgba(0,0,0,.08)
+box-shadow:0 3px 14px #0000000d;
 }
 .card h3{
-margin-top:0;
-color:#b91c1c
+color:var(--red);
+margin:0 0 10px;
+}
+.card p{
+line-height:1.6;
+color:#475569;
+margin:0;
 }
 .about{
-background:#111827;
+background:var(--navy);
 color:white;
-max-width:none
+max-width:none;
 }
 .about-inner{
-max-width:1050px;
-margin:auto
+max-width:1120px;
+margin:auto;
+}
+.about p{
+line-height:1.8;
+color:#e2e8f0;
+}
+.values{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+gap:12px;
+}
+.value{
+background:white;
+border-radius:10px;
+padding:16px;
+text-align:center;
+font-weight:bold;
 }
 .contact{
 text-align:center;
-background:white
+background:white;
 }
+.contact p{line-height:1.8}
 footer{
-background:#111827;
-color:#d1d5db;
+background:#080e19;
+color:#cbd5e1;
 text-align:center;
-padding:22px;
-font-size:12px
+padding:25px 15px;
+font-size:13px;
+}
+footer strong{color:#fbbf24}
+
+@media(max-width:600px){
+header{padding:18px 12px}
+.logo{width:68px;height:68px}
+nav{gap:12px}
+nav a{font-size:12px}
+.hero{min-height:440px}
+.slide-content{padding:55px 22px}
+.topbar{
+justify-content:center;
+text-align:center;
+}
+}
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+.slide{transition:none}
 }
 </style>
 </head>
 
 <body>
 
+<div class="topbar">
+<span data-i18n="location">Bujumbura, Burundi</span>
+<span>+257 674 815 64 | +257 621 800 32</span>
+</div>
+
 <header>
-<img
-class="logo"
+<img class="logo"
 src="./file_000000009d80820694001bdae16e2e4b.png"
-alt="C.W.B Logo">
+alt="C.W.B Company logo">
 
-<h1>Camel Work and Business company</h1>
-
-<p class="tagline">
-Better Quality is our priority
-</p>
+<div class="brand">
+<h1>Camel Work and Business Company</h1>
+<p>“Better Quality Is Our Priority.”</p>
+</div>
 </header>
 
-<nav>
-<a href="#home">Home</a>
-<a href="#services">Services</a>
-<a href="#about">About</a>
-<a href="#contact">Contact</a>
+<nav aria-label="Main navigation">
+<a href="#home" data-i18n="navHome">Home</a>
+<a href="#about" data-i18n="navAbout">About</a>
+<a href="#services" data-i18n="navServices">Services</a>
+<a href="#contact" data-i18n="navContact">Contact</a>
+
+<select class="lang" id="languageSelect" aria-label="Choose language">
+<option value="en">English</option>
+<option value="fr">Français</option>
+<option value="sw">Kiswahili</option>
+</select>
 </nav>
 
 <main>
 
 <section id="home" class="hero">
 
-<h2>Professional Automotive Solutions</h2>
+<article class="slide active"
+style="background-image:url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1900&q=85')">
+<div class="slide-content">
+<h2 data-i18n="slide1Title">Your Trusted Partner for Automotive Excellence</h2>
+<p data-i18n="slide1Text">Discover quality automotive products and services, with vehicles available by order from Japan and Dubai.</p>
+<a class="btn" href="#services" data-i18n="discover">Discover Our Services</a>
+</div>
+</article>
 
-<p>
-C.W.B provides automotive paint, spare parts,
-vehicle finishing and garage services with a strong
-focus on quality, reliability and professional work.
-</p>
+<article class="slide"
+style="background-image:url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1900&q=85')">
+<div class="slide-content">
+<h2 data-i18n="slide2Title">Your Dream Vehicle, Ordered for You</h2>
+<p data-i18n="slide2Text">C.W.B assists customers with vehicle orders from Japan and Dubai.</p>
+<a class="btn" href="#contact" data-i18n="contactUs">Contact Us</a>
+</div>
+</article>
 
-<a class="btn" href="#services">
-Discover Our Services
-</a>
+<article class="slide"
+style="background-image:url('https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1900&q=85')">
+<div class="slide-content">
+<h2 data-i18n="slide3Title">Quality Automotive Paint and Finishing</h2>
+<p data-i18n="slide3Text">Automotive paint products, vehicle finishing and restoration solutions.</p>
+<a class="btn" href="#services" data-i18n="discover">Discover Our Services</a>
+</div>
+</article>
+
+<div class="dots" aria-hidden="true">
+<span class="dot active"></span>
+<span class="dot"></span>
+<span class="dot"></span>
+</div>
 
 </section>
-
 
 <section id="services">
 
 <div class="section-title">
-<h2>Our Services</h2>
-<p>Quality solutions for vehicles and business needs.</p>
+<h2 data-i18n="servicesTitle">Our Services</h2>
+<p data-i18n="servicesIntro">Quality solutions for vehicles and business needs.</p>
 </div>
 
 <div class="services">
 
 <div class="card">
-<h3>Automotive Paint</h3>
-<p>
-Professional automotive paint products and
-finishing solutions.
-</p>
+<h3 data-i18n="paintTitle">Automotive Paint</h3>
+<p data-i18n="paintText">Automotive paint products and professional finishing solutions.</p>
 </div>
 
 <div class="card">
-<h3>Spare Parts</h3>
-<p>
-Vehicle spare parts and related automotive products.
+<h3 data-i18n="partsTitle">Spare Parts</h3>
+<p data-i18n="partsText">Supply of vehicle spare parts and related automotive products.</p>
+</div>
+
+<div class="card">
+<h3 data-i18n="finishTitle">Vehicle Finishing</h3>
+<p data-i18n="finishText">Professional vehicle finishing, appearance improvement and restoration.</p>
+</div>
+
+<div class="card">
+<h3 data-i18n="importsTitle">Vehicles from Japan and Dubai</h3>
+<p data-i18n="importsText">Vehicle sourcing and orders from Japan and Dubai, according to customer needs.</p>
+</div>
+
+<div class="card">
+<h3 data-i18n="planningTitle">Business Planning</h3>
+<p data-i18n="planningText">Business planning, development ideas, organization and practical business support.</p>
+</div>
+
+</div>
+</section>
+
+<section class="about" id="about">
+<div class="about-inner">
+
+<div class="section-title">
+<h2 style="color:white" data-i18n="aboutTitle">About C.W.B</h2>
+</div>
+
+<p data-i18n="aboutText">
+Camel Work and Business Company (C.W.B) is a diversified company based in Bujumbura, Burundi. The company brings together automotive paint, spare parts, vehicle finishing, vehicle orders from Japan and Dubai, and business planning services under one professional identity.
 </p>
+
+<h3 data-i18n="visionTitle">Our Vision</h3>
+<p data-i18n="visionText">
+To become a trusted and respected automotive and business services company in Bujumbura and throughout Burundi.
+</p>
+
+<h3 data-i18n="missionTitle">Our Mission</h3>
+<p data-i18n="missionText">
+To provide reliable, affordable and high-quality products and services while treating every customer with respect.
+</p>
+
+</div>
+</section>
+
+<section>
+<div class="section-title">
+<h2 data-i18n="valuesTitle">Our Core Values</h2>
+</div>
+
+<div class="values">
+<div class="value" data-i18n="v1">Quality</div>
+<div class="value" data-i18n="v2">Customer Satisfaction</div>
+<div class="value" data-i18n="v3">Professionalism</div>
+<div class="value" data-i18n="v4">Integrity</div>
+<div class="value" data-i18n="v5">Innovation</div>
+<div class="value" data-i18n="v6">Reliability</div>
+</div>
+</section>
+
+<section class="contact" id="contact">
+<div class="section-title">
+<h2 data-i18n="contactTitle">Contact C.W.B</h2>
+<p data-i18n="contactIntro">Talk to us about our products and services.</p>
+</div>
+
+<p>
+<strong>Camel Work and Business Company (C.W.B)</strong><br>
+<span data-i18n="location">Bujumbura, Burundi</span><br>
++257 674 815 64<br>
++257 621 800 32
+</p>
+
+<a class="btn"
+href="https://wa.me/25767481564"
+target="_blank"
+rel="noopener"
+data-i18n="whatsapp">Contact us on WhatsApp</a>
+</section>
+
+</main>
+
+<footer>
+<strong>C.W.B — Camel Work and Business Company</strong><br>
+<span data-i18n="slogan">Better Quality Is Our Priority.</span><br>
+© <span id="year"></span> C.W.B.
+<span data-i18n="rights">All rights reserved.</span>
+</footer>
+
+<script>
+const translations = {
+
+en:{
+location:"Bujumbura, Burundi",
+navHome:"Home",navAbout:"About",navServices:"Services",navContact:"Contact",
+slide1Title:"Your Trusted Partner for Automotive Excellence",
+slide1Text:"Discover quality automotive products and services, with vehicles available by order from Japan and Dubai.",
+slide2Title:"Your Dream Vehicle, Ordered for You",
+slide2Text:"C.W.B assists customers with vehicle orders from Japan and Dubai.",
+slide3Title:"Quality Automotive Paint and Finishing",
+slide3Text:"Automotive paint products, vehicle finishing and restoration solutions.",
+discover:"Discover Our Services",contactUs:"Contact Us",
+servicesTitle:"Our Services",
+servicesIntro:"Quality solutions for vehicles and business needs.",
+paintTitle:"Automotive Paint",
+paintText:"Automotive paint products and professional finishing solutions.",
+partsTitle:"Spare Parts",
+partsText:"Supply of vehicle spare parts and related automotive products.",
+finishTitle:"Vehicle Finishing",
+finishText:"Professional vehicle finishing, appearance improvement and restoration.",
+importsTitle:"Vehicles from Japan and Dubai",
+importsText:"Vehicle sourcing and orders from Japan and Dubai, according to customer needs.",
+planningTitle:"Business Planning",
+planningText:"Business planning, development ideas, organization and practical business support.",
+aboutTitle:"About C.W.B",
+aboutText:"Camel Work and Business Company (C.W.B) is a diversified company based in Bujumbura, Burundi. The company brings together automotive paint, spare parts, vehicle finishing, vehicle orders from Japan and Dubai, and business planning services under one professional identity.",
+visionTitle:"Our Vision",
+visionText:"To become a trusted and respected automotive and business services company in Bujumbura and throughout Burundi.",
+missionTitle:"Our Mission",
+missionText:"To provide reliable, affordable and high-quality products and services while treating every customer with respect.",
+valuesTitle:"Our Core Values",
+v1:"Quality",v2:"Customer Satisfaction",v3:"Professionalism",
+v4:"Integrity",v5:"Innovation",v6:"Reliability",
+contactTitle:"Contact C.W.B",
+contactIntro:"Talk to us about our products and services.",
+whatsapp:"Contact us on WhatsApp",
+slogan:"Better Quality Is Our Priority.",
+rights:"All rights reserved."
+},
+
+fr:{
+location:"Bujumbura, Burundi",
+navHome:"Accueil",navAbout:"À propos",navServices:"Services",navContact:"Contact",
+slide1Title:"Votre partenaire de confiance pour l'automobile",
+slide1Text:"Découvrez nos produits et services automobiles de qualité, avec des véhicules disponibles sur commande depuis le Japon et Dubaï.",
+slide2Title:"Le véhicule de vos rêves, sur commande",
+slide2Text:"C.W.B vous accompagne dans la commande de véhicules depuis le Japon et Dubaï.",
+slide3Title:"Peintures automobiles et finition de qualité",
+slide3Text:"Produits de peinture automobile, finition et solutions de restauration de véhicules.",
+discover:"Découvrir nos services",contactUs:"Nous contacter",
+servicesTitle:"Nos services",
+servicesIntro:"Des solutions de qualité pour les véhicules et les besoins des entreprises.",
+paintTitle:"Peintures automobiles",
+paintText:"Produits de peinture automobile et solutions professionnelles de finition.",
+partsTitle:"Pièces de rechange",
+partsText:"Fourniture de pièces de rechange et de produits automobiles.",
+finishTitle:"Finition automobile",
+finishText:"Finition professionnelle, amélioration de l'apparence et restauration des véhicules.",
+importsTitle:"Véhicules du Japon et de Dubaï",
+importsText:"Recherche et commande de véhicules depuis le Japon et Dubaï selon les besoins des clients.",
+planningTitle:"Planification d'entreprise",
+planningText:"Planification, idées de développement, organisation et accompagnement pratique des entreprises.",
+aboutTitle:"À propos de C.W.B",
+aboutText:"Camel Work and Business Company (C.W.B) est une entreprise diversifiée basée à Bujumbura, au Burundi. Elle réunit les peintures automobiles, les pièces de rechange, la finition automobile, la commande de véhicules depuis le Japon et Dubaï ainsi que les services de planification d'entreprise.",
+visionTitle:"Notre vision",
+visionText:"Devenir une entreprise de référence et de confiance dans les services automobiles et commerciaux à Bujumbura et dans tout le Burundi.",
+missionTitle:"Notre mission",
+missionText:"Fournir des produits et services fiables, accessibles et de haute qualité, en respectant chaque client.",
+valuesTitle:"Nos valeurs fondamentales",
+v1:"Qualité",v2:"Satisfaction client",v3:"Professionnalisme",
+v4:"Intégrité",v5:"Innovation",v6:"Fiabilité",
+contactTitle:"Contacter C.W.B",
+contactIntro:"Parlez-nous de nos produits et services.",
+whatsapp:"Nous contacter sur WhatsApp",
+slogan:"La meilleure qualité est notre priorité.",
+rights:"Tous droits réservés."
+},
+
+sw:{
+location:"Bujumbura, Burundi",
+navHome:"Mwanzo",navAbout:"Kuhusu Sisi",navServices:"Huduma",navContact:"Mawasiliano",
+slide1Title:"Mshirika Wako wa Kuaminika katika Huduma za Magari",
+slide1Text:"Pata bidhaa na huduma bora za magari, pamoja na magari yanayoagizwa kwa oda kutoka Japani na Dubai.",
+slide2Title:"Gari la Ndoto Zako, kwa Oda",
+slide2Text:"C.W.B inakusaidia kuagiza magari kutoka Japani na Dubai.",
+slide3Title:"Rangi Bora za Magari na Umaliziaji",
+slide3Text:"Bidhaa za rangi za magari, umaliziaji na huduma za kurekebisha magari.",
+discover:"Tazama Huduma Zetu",contactUs:"Wasiliana Nasi",
+servicesTitle:"Huduma Zetu",
+servicesIntro:"Suluhisho bora kwa magari na mahitaji ya biashara.",
+paintTitle:"Rangi za Magari",
+paintText:"Bidhaa za rangi za magari na huduma za kitaalamu za umaliziaji.",
+partsTitle:"Vipuri vya Magari",
+partsText:"Ugavi wa vipuri na bidhaa nyingine zinazohusiana na magari.",
+finishTitle:"Umaliziaji wa Magari",
+finishText:"Umaliziaji wa kitaalamu, kuboresha mwonekano na kurekebisha magari.",
+importsTitle:"Magari kutoka Japani na Dubai",
+importsText:"Kutafuta na kuagiza magari kutoka Japani na Dubai kulingana na mahitaji ya wateja.",
+planningTitle:"Mipango ya Biashara",
+planningText:"Mipango ya biashara, mawazo ya maendeleo, mpangilio na ushauri wa vitendo wa biashara.",
+aboutTitle:"Kuhusu C.W.B",
+aboutText:"Camel Work and Business Company (C.W.B) ni kampuni yenye shughuli mbalimbali iliyoko Bujumbura, Burundi. Kampuni inajihusisha na rangi za magari, vipuri, umaliziaji wa magari, uagizaji wa magari kutoka Japani na Dubai, pamoja na mipango ya biashara.",
+visionTitle:"Maono Yetu",
+visionText:"Kuwa kampuni inayoaminika na kuheshimiwa katika huduma za magari na biashara mjini Bujumbura na kote Burundi.",
+missionTitle:"Dhamira Yetu",
+missionText:"Kutoa bidhaa na huduma za kuaminika, nafuu na zenye ubora wa juu, huku tukimheshimu kila mteja.",
+valuesTitle:"Thamani Zetu",
+v1:"Ubora",v2:"Kuridhika kwa Wateja",v3:"Utaalamu",
+v4:"Uadilifu",v5:"Ubunifu",v6:"Uaminifu",
+contactTitle:"Wasiliana na C.W.B",
+contactIntro:"Wasiliana nasi kuhusu bidhaa na huduma zetu.",
+whatsapp:"Wasiliana nasi kupitia WhatsApp",
+slogan:"Ubora Bora ni Kipaumbele Chetu.",
+rights:"Haki zote zimehifadhiwa."
+}
+
+};
+
+const languageSelect=document.getElementById("languageSelect");
+
+function setLanguage(lang){
+const dict=translations[lang]||translations.en;
+document.documentElement.lang=lang;
+
+document.querySelectorAll("[data-i18n]").forEach(el=>{
+const key=el.getAttribute("data-i18n");
+if(dict[key]) el.textContent=dict[key];
+});
+
+languageSelect.value=lang;
+}
+
+languageSelect.addEventListener("change",e=>{
+setLanguage(e.target.value);
+});
+
+setLanguage("en");
+
+const slides=[...document.querySelectorAll(".slide")];
+const dots=[...document.querySelectorAll(".dot")];
+let currentSlide=0;
+
+function showSlide(index){
+slides.forEach((slide,i)=>{
+slide.classList.toggle("active",i===index);
+});
+dots.forEach((dot,i)=>{
+dot.classList.toggle("active",i===index);
+});
+currentSlide=index;
+}
+
+if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+setInterval(()=>{
+showSlide((currentSlide+1)%slides.length);
+},5000);
+}
+
+document.getElementById("year").textContent=new Date().getFullYear();
+</script>
+
+</body>
+</html>
