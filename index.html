@@ -172,9 +172,86 @@
       <tbody id="salesTableBody"></tbody>
     </table>
   </div>
-</div>
+</div>  
+<div id="purchases" class="card hidden">
+  <h2>Purchases & Suppliers</h2>
 
-<div id="purchases" class="card hidden"><h2>Purchases & Suppliers</h2><form id="purchaseForm"><div class="form-grid"><div><label>Supplier</label><input id="purchase_supplier"></div><div><label>Product</label><input id="purchase_product" required></div><div><label>Amount</label><input id="purchase_amount" type="number" min="0" step="0.01" required></div><div><label>Payment Status</label><select id="purchase_payment"><option>Paid</option><option>Partially Paid</option><option>Unpaid</option></select></div><div><label>Date</label><input id="purchase_date" type="date"></div></div><button class="btn" type="submit">Save Purchase</button></form><div id="purchaseMessage" class="message"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Supplier</th><th>Product</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="purchaseTableBody"></tbody></table></div></div>
+  <form id="purchaseForm">
+    <div class="form-grid">
+
+      <div>
+        <label>Supplier</label>
+        <input id="purchase_supplier">
+      </div>
+
+      <div>
+        <label>Product</label>
+        <input id="purchase_product" required>
+      </div>
+
+      <div>
+        <label>Quantity Purchased</label>
+        <input id="purchase_quantity" type="number" min="0.01" step="0.01" value="1" required>
+      </div>
+
+      <div>
+        <label>Unit Buying Price (BIF)</label>
+        <input id="purchase_unit_price" type="number" min="0" step="0.01" required>
+      </div>
+
+      <div>
+        <label>Total Amount (BIF)</label>
+        <input id="purchase_amount" type="number" value="0" readonly>
+      </div>
+
+      <div>
+        <label>Payment Status</label>
+        <select id="purchase_payment">
+          <option>Paid</option>
+          <option>Partially Paid</option>
+          <option>Unpaid</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Receiving Status</label>
+        <select id="purchase_receiving">
+          <option value="Not Received">Not Received</option>
+          <option value="Received">Received</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Date</label>
+        <input id="purchase_date" type="date">
+      </div>
+
+    </div>
+
+    <button class="btn" type="submit">Save Purchase</button>
+  </form>
+
+  <div id="purchaseMessage" class="message"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Supplier</th>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Unit Price</th>
+          <th>Total Amount</th>
+          <th>Payment</th>
+          <th>Receiving</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="purchaseTableBody"></tbody>
+    </table>
+  </div>
+</div>
 
 <div id="expenses" class="card hidden"><h2>Expenses</h2><form id="expenseForm"><div class="form-grid"><div><label>Expense</label><input id="expense_name" required></div><div><label>Category</label><input id="expense_category"></div><div><label>Amount</label><input id="expense_amount" type="number" min="0" step="0.01" required></div><div><label>Date</label><input id="expense_date" type="date"></div><div class="full"><label>Notes</label><textarea id="expense_notes"></textarea></div></div><button class="btn" type="submit">Save Expense</button></form><div id="expenseMessage" class="message"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Expense</th><th>Category</th><th>Amount</th><th>Notes</th><th>Action</th></tr></thead><tbody id="expenseTableBody"></tbody></table></div></div>
 
@@ -1790,9 +1867,85 @@ window.viewSalesInvoice = viewSalesInvoice;
 
 // PURCHASES
 
-// PURCHASES
-const purchaseForm=document.getElementById('purchaseForm');if(purchaseForm)purchaseForm.addEventListener('submit',e=>{e.preventDefault();purchases.push({supplier:document.getElementById('purchase_supplier').value.trim(),product:document.getElementById('purchase_product').value.trim(),amount:num(document.getElementById('purchase_amount').value),payment:document.getElementById('purchase_payment').value,date:document.getElementById('purchase_date').value||today()});setArr(KEY.purchases,purchases);e.target.reset();document.getElementById('purchase_date').value=today();msg('purchaseMessage','Purchase saved successfully.');renderPurchases();updateDashboard();loadReports()});
-function renderPurchases(){const b=document.getElementById('purchaseTableBody');if(!b)return;if(!purchases.length){b.innerHTML='<tr><td colspan="6">No purchases yet.</td></tr>';return}b.innerHTML=purchases.map((x,i)=>`<tr><td>${esc(x.date)}</td><td>${esc(x.supplier)}</td><td>${esc(x.product)}</td><td>${money(x.amount)}</td><td>${esc(x.payment)}</td><td><button class="btn light" style="padding:6px 9px;margin:0" onclick="deleteRecord('purchases',${i})">Delete</button></td></tr>`).join('')}
+const purchaseQuantity = document.getElementById('purchase_quantity');
+const purchaseUnitPrice = document.getElementById('purchase_unit_price');
+const purchaseAmount = document.getElementById('purchase_amount');
+
+function calculatePurchaseTotal() {
+  if (!purchaseQuantity || !purchaseUnitPrice || !purchaseAmount) return;
+
+  const quantity = num(purchaseQuantity.value);
+  const unitPrice = num(purchaseUnitPrice.value);
+
+  purchaseAmount.value = (quantity * unitPrice).toFixed(2);
+}
+
+if (purchaseQuantity) {
+  purchaseQuantity.addEventListener('input', calculatePurchaseTotal);
+}
+
+if (purchaseUnitPrice) {
+  purchaseUnitPrice.addEventListener('input', calculatePurchaseTotal);
+}
+
+const purchaseForm = document.getElementById('purchaseForm');
+
+if (purchaseForm) purchaseForm.addEventListener('submit', e => {
+  e.preventDefault();
+
+  calculatePurchaseTotal();
+
+  purchases.push({
+    supplier: document.getElementById('purchase_supplier').value.trim(),
+    product: document.getElementById('purchase_product').value.trim(),
+    quantity: num(purchaseQuantity.value),
+    unit_price: num(purchaseUnitPrice.value),
+    amount: num(purchaseAmount.value),
+    payment: document.getElementById('purchase_payment').value,
+    receiving: document.getElementById('purchase_receiving').value,
+    date: document.getElementById('purchase_date').value || today()
+  });
+
+  setArr(KEY.purchases, purchases);
+
+  e.target.reset();
+  purchaseQuantity.value = 1;
+  purchaseAmount.value = '0.00';
+  document.getElementById('purchase_date').value = today();
+
+  msg('purchaseMessage', 'Purchase saved successfully.');
+  renderPurchases();
+  updateDashboard();
+  loadReports();
+});
+
+function renderPurchases() {
+  const b = document.getElementById('purchaseTableBody');
+  if (!b) return;
+
+  if (!purchases.length) {
+    b.innerHTML = '<tr><td colspan="9">No purchases yet.</td></tr>';
+    return;
+  }
+
+  b.innerHTML = purchases.map((x, i) => `
+    <tr>
+      <td>${esc(x.date)}</td>
+      <td>${esc(x.supplier)}</td>
+      <td>${esc(x.product)}</td>
+      <td>${money(x.quantity ?? 0)}</td>
+      <td>${money(x.unit_price ?? 0)}</td>
+      <td>${money(x.amount)}</td>
+      <td>${esc(x.payment)}</td>
+      <td>${esc(x.receiving || 'Not Received')}</td>
+      <td>
+        <button class="btn light" style="padding:6px 9px;margin:0"
+          onclick="deleteRecord('purchases',${i})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
 // EXPENSES
 const expenseForm=document.getElementById('expenseForm');if(expenseForm)expenseForm.addEventListener('submit',e=>{e.preventDefault();expenses.push({name:document.getElementById('expense_name').value.trim(),category:document.getElementById('expense_category').value.trim(),amount:num(document.getElementById('expense_amount').value),date:document.getElementById('expense_date').value||today(),notes:document.getElementById('expense_notes').value.trim()});setArr(KEY.expenses,expenses);e.target.reset();document.getElementById('expense_date').value=today();msg('expenseMessage','Expense saved successfully.');renderExpenses();updateDashboard();loadReports()});
 function renderExpenses(){const b=document.getElementById('expenseTableBody');if(!b)return;if(!expenses.length){b.innerHTML='<tr><td colspan="6">No expenses yet.</td></tr>';return}b.innerHTML=expenses.map((x,i)=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.notes)}</td><td><button class="btn light" style="padding:6px 9px;margin:0" onclick="deleteRecord('expenses',${i})">Delete</button></td></tr>`).join('')}
