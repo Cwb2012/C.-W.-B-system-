@@ -569,7 +569,36 @@
     const total = Number(o.price || 0) + Number(o.bank_fee || 0) + Number(o.shipping || 0) + Number(o.clearing || 0);
     const w = window.open("", "_blank");
     if (!w) return notice("Allow pop-ups to print the vehicle file.", true);
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(o.order_no)} - C.W.B</title><style>body{font:14px Arial;padding:24px;color:#111}h1{color:#b91c1c}table{width:100%;border-collapse:collapse}td,th{padding:8px;border:1px solid #ddd;text-align:left}.photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.photos img{max-width:100%;height:230px;object-fit:contain}.page{page-break-before:always}small{color:#555}</style></head><body><h1>C.W.B System — Japanese Cars Import</h1><p><b>Order:</b> ${esc(o.order_no)} &nbsp; <b>Date:</b> ${esc(o.created_at ? new Date(o.created_at).toLocaleDateString() : "")}</p><table><tr><th>Customer</th><td>${esc(o.customer)}</td><th>Phone</th><td>${esc(o.phone)}</td></tr><tr><th>Vehicle</th><td>${esc(o.make)} ${esc(o.year)}</td><th>Chassis / VIN</th><td>${esc(o.vin)}</td></tr><tr><th>Supplier</th><td>${esc(o.supplier)}</td><th>DHL</th><td>${esc(o.dhl_status)}</td></tr><tr><th>Vehicle price</th><td>${money(o.price)}</td><th>Bank fees</th><td>${money(o.bank_fee)}</td></tr><tr><th>Shipping</th><td>${money(o.shipping)}</td><th>Customs / clearing</th><td>${money(o.clearing)}</td></tr><tr><th>Total cost</th><td colspan="3"><b>${money(total)}</b></td></tr><tr><th>Commission standard</th><td>${money(o.commission_standard)}</td><th>Discount</th><td>${money(o.commission_discount)}</td></tr><tr><th>Commission final</th><td colspan="3">${money(o.commission_final)}</td></tr></table><h3>Notes</h3><p>${esc(parts.notes)}</p><h2>Vehicle Photos</h2><div class="photos">${imageUrls.map((u,i)=>`<div><p>Photo ${i+1}</p><img src="${esc(u)}"></div>`).join("")}</div><div class="page"><h2>Archived Documents</h2>${documentUrls.map(d=>`<p>${esc(d.name)} — ${esc(d.url)}</p>`).join("")}<p><small>Private C.W.B vehicle file. Print or save as PDF.</small></p></div><script>window.onload=()=>setTimeout(()=>window.print(),500);<\/script></body></html>`);
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(o.order_no)} - C.W.B</title><style>body{font:14px Arial;padding:24px;color:#111}  .company-header{
+  text-align:center;
+  border-bottom:3px solid #b91c1c;
+  padding-bottom:12px;
+  margin-bottom:20px;
+}
+.company-header h1{
+  margin:0;
+  color:#b91c1c;
+  font-size:26px;
+}
+.company-header h3{
+  margin:5px 0;
+  color:#333;
+}
+.company-header p{
+  margin:3px 0;
+}
+.company-header h2{
+  color:#b91c1c;
+  margin-top:12px;
+}  h1{color:#b91c1c}table{width:100%;border-collapse:collapse}td,th{padding:8px;border:1px solid #ddd;text-align:left}.photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.photos img{max-width:100%;height:230px;object-fit:contain}.page{page-break-before:always}small{color:#555}</style></head><body><div class="company-header">
+  <h1>C.W.B SYSTEM</h1> 
+  <h3>Better Quality is our priority</h3>
+  <p>Bujumbura, Chaussée du Peuple Murundi No. 54</p>
+  <p>Tél : 67481564 / 62180032</p>
+  <p>RC : 0056983/24 | NIF : 4002652933</p>
+  <h2>JAPANESE CARS IMPORT</h2>
+  <hr>
+</div><p><b>Order:</b> ${esc(o.order_no)} &nbsp; <b>Date:</b> ${esc(o.created_at ? new Date(o.created_at).toLocaleDateString() : "")}</p><table><tr><th>Customer</th><td>${esc(o.customer)}</td><th>Phone</th><td>${esc(o.phone)}</td></tr><tr><th>Vehicle</th><td>${esc(o.make)} ${esc(o.year)}</td><th>Chassis / VIN</th><td>${esc(o.vin)}</td></tr><tr><th>Supplier</th><td>${esc(o.supplier)}</td><th>DHL</th><td>${esc(o.dhl_status)}</td></tr><tr><th>Vehicle price</th><td>${money(o.price)}</td><th>Bank fees</th><td>${money(o.bank_fee)}</td></tr><tr><th>Shipping</th><td>${money(o.shipping)}</td><th>Customs / clearing</th><td>${money(o.clearing)}</td></tr><tr><th>Total cost</th><td colspan="3"><b>${money(total)}</b></td></tr><tr><th>Commission standard</th><td>${money(o.commission_standard)}</td><th>Discount</th><td>${money(o.commission_discount)}</td></tr><tr><th>Commission final</th><td colspan="3">${money(o.commission_final)}</td></tr></table><h3>Notes</h3><p>${esc(parts.notes)}</p><h2>Vehicle Photos</h2><div class="photos">${imageUrls.map((u,i)=>`<div><p>Photo ${i+1}</p><img src="${esc(u)}"></div>`).join("")}</div><div class="page"><h2>Archived Documents</h2>${documentUrls.map(d=>`<p>${esc(d.name)} — ${esc(d.url)}</p>`).join("")}<p><small>Private C.W.B vehicle file. Print or save as PDF.</small></p></div><script>window.onload=()=>setTimeout(()=>window.print(),500);<\/script></body></html>`);
     w.document.close();
   }
 
