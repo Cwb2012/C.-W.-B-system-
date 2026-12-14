@@ -66,7 +66,78 @@
 </div></div>
 <div id="dashboardStats" class="card"><div class="dashboard"><div class="stat">Total Sales
 </div></div></div>
-<div id="inventory" class="card hidden"><h2>Inventory</h2><p>Products and stock management.</p><form id="inventoryForm"><div class="form-grid"><div><label>Product Name</label><input id="inv_name" required></div><div><label>Category</label><input id="inv_category"></div><div><label>Quantity</label><input id="inv_quantity" type="number" min="0" step="0.01" value="0" required></div><div><label>Buying Price</label><input id="inv_buying_price" type="number" min="0" step="0.01" value="0"></div><div><label>Wholesale Selling Price (BIF TTC)</label><input id="inv_wholesale_price" type="number" min="0" step="0.01" value="0" required></div><div><label>Retail Selling Price (BIF TTC)</label><input id="inv_retail_price" type="number" min="0" step="0.01" value="0" required></div></div><button class="btn" type="submit">Save Product</button><button class="btn secondary" type="button" onclick="loadInventory()">Refresh Inventory</button></form><div id="inventoryMessage" class="message"></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Quantity</th><th>Buying Price</th><th>Wholesale Price (BIF TTC)</th><th>Retail Price (BIF TTC)</th><th>Stock Value</th></tr></thead><tbody id="inventoryTableBody"></tbody></table></div></div>
+
+<div id="inventory" class="card hidden">
+<h2>Inventory</h2>
+<p>Products and stock management.</p>
+
+<form id="inventoryForm">
+<div class="form-grid">
+
+<div>
+<label>Product Name</label>
+<input id="inv_name" required>
+</div>
+
+<div>
+<label>Category</label>
+<input id="inv_category">
+</div>
+
+<div>
+<label>Quantity</label>
+<input id="inv_quantity" type="number" min="0" step="0.01" value="0" required>
+</div>
+
+<div>
+<label>Buying Price</label>
+<input id="inv_buying_price" type="number" min="0" step="0.01" value="0">
+</div>
+
+<div>
+<label>Wholesale Selling Price (BIF TTC)</label>
+<input id="inv_wholesale_price" type="number" min="0" step="0.01" value="0" required>
+</div>
+
+<div>
+<label>Retail Selling Price (BIF TTC)</label>
+<input id="inv_retail_price" type="number" min="0" step="0.01" value="0" required>
+</div>
+
+<div>
+<label>Minimum Quantity for Wholesale Price</label>
+<input id="inv_minimum_wholesale_quantity" type="number" min="1" step="1" value="1" required>
+<small>Wholesale price applies from this quantity.</small>
+</div>
+
+</div>
+
+<button class="btn" type="submit">Save Product</button>
+<button class="btn secondary" type="button" onclick="loadInventory()">Refresh Inventory</button>
+</form>
+
+<div id="inventoryMessage" class="message"></div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Category</th>
+<th>Quantity</th>
+<th>Buying Price</th>
+<th>Wholesale Price (BIF TTC)</th>
+<th>Minimum Wholesale Quantity</th>
+<th>Retail Price (BIF TTC)</th>
+<th>Stock Value</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="inventoryTableBody"></tbody>
+</table>
+</div>
+</div>
+
 <div id="garage" class="card hidden"></div>  
 
 
@@ -465,6 +536,7 @@ const inventoryForm=document.getElementById('inventoryForm');
 if(inventoryForm)inventoryForm.addEventListener('submit',async e=>{
 e.preventDefault();
 
+
 const product={
 name:document.getElementById('inv_name').value.trim(),
 category:document.getElementById('inv_category').value.trim()||null,
@@ -472,7 +544,8 @@ quantity:num(document.getElementById('inv_quantity').value),
 buying_price:num(document.getElementById('inv_buying_price').value),
 wholesale_price_bif:num(document.getElementById('inv_wholesale_price').value),
 retail_price_bif:num(document.getElementById('inv_retail_price').value),
-selling_price:num(document.getElementById('inv_retail_price').value)
+selling_price:num(document.getElementById('inv_retail_price').value),
+minimum_wholesale_quantity:num(document.getElementById('inv_minimum_wholesale_quantity').value)
 };
 
 if(!product.name){
@@ -512,7 +585,9 @@ const newQuantity=oldQuantity+product.quantity;
 
 const {error:updateError}=await supabaseClient
 .from('products')
-.update({quantity:newQuantity})
+.update({
+quantity:newQuantity
+})
 .eq('id',existing.id);
 
 if(updateError){
@@ -553,24 +628,17 @@ msg('inventoryMessage','New product saved successfully to Supabase.');
 loadInventory();
 });
 
-
 async function loadInventory(){
 const b=document.getElementById('inventoryTableBody');
 if(!b)return;
 
-b.innerHTML='<tr><td colspan="7">Loading...</td></tr>';
+b.innerHTML='<tr><td colspan="8">Loading...</td></tr>';
 
 const {data,error}=await supabaseClient.from('products').select('*').order('created_at',{ascending:false});
 
 if(error){
-b.innerHTML='<tr><td colspan="7">Error loading inventory</td></tr>';
-return;
-}
-
-if(!data?.length){
-b.innerHTML='<tr><td colspan="7">No products yet.</td></tr>';
-return;
-}
+const canEditWholesaleMinimum =
+[1,3].includes(Number(window.cwbCurrentRoleId));
 
 b.innerHTML=data.map(x=>`<tr>
 <td>${esc(x.name)}</td>
@@ -578,10 +646,49 @@ b.innerHTML=data.map(x=>`<tr>
 <td>${money(x.quantity)}</td>
 <td>${money(x.buying_price)}</td>
 <td>${money(x.wholesale_price_bif??0)}</td>
+<td>${money(x.minimum_wholesale_quantity??1)}</td>
 <td>${money(x.retail_price_bif??x.selling_price??0)}</td>
 <td>${money(num(x.quantity)*num(x.buying_price))}</td>
+<td>${canEditWholesaleMinimum
+? `<button class="btn" type="button" onclick="editWholesaleMinimum('${x.id}',${Number(x.minimum_wholesale_quantity??1)})">Edit</button>`
+: 'View only'}</td>
 </tr>`).join('');
+
+window.editWholesaleMinimum = async function(productId,currentValue){
+
+if(![1,3].includes(Number(window.cwbCurrentRoleId))){
+msg('inventoryMessage','You are not authorized to edit this value.',true);
+return;
 }
+
+const answer=prompt(
+'Enter the minimum quantity for wholesale price:',
+currentValue
+);
+
+if(answer===null)return;
+
+const newValue=Number(answer);
+
+if(!Number.isInteger(newValue)||newValue<1){
+msg('inventoryMessage','Minimum quantity must be a whole number greater than zero.',true);
+return;
+}
+
+const {error}=await supabaseClient
+.from('products')
+.update({minimum_wholesale_quantity:newValue})
+.eq('id',productId);
+
+if(error){
+msg('inventoryMessage','Error updating wholesale minimum: '+error.message,true);
+return;
+}
+
+msg('inventoryMessage','Wholesale minimum quantity updated successfully.');
+loadInventory();
+};
+
 
 
     
@@ -2755,7 +2862,7 @@ if(MODULES[key]) allowed.add(key);
 }
 
 currentUser=user;
-
+window.cwbCurrentRoleId=Number(profile.role_id);
 const bar=document.createElement("div");
 bar.id="cwbUserBar";
 bar.innerHTML=
