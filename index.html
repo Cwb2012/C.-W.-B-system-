@@ -421,6 +421,7 @@
 const SUPABASE_URL='https://wicilnypkcumworxnxqv.supabase.co';
 const SUPABASE_KEY='sb_publishable_1FmSQ0jE7mSaeiujYneSSg_9LkRPbzX';
 const supabaseClient=window.cwbSupabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  alert("Supabase chargé : " + typeof supabase);
   async function loadPurchaseOptions() {
   const supplierSelect = document.getElementById('purchase_supplier');
   const productSelect = document.getElementById('purchase_product');
