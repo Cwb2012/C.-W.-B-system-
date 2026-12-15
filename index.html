@@ -252,12 +252,16 @@
 
       <div>
         <label>Supplier</label>
-        <input id="purchase_supplier">
+        <select id="purchase_supplier" required>
+  <option value="">Loading suppliers...</option>
+</select>
       </div>
 
       <div>
         <label>Product</label>
-        <input id="purchase_product" required>
+        <select id="purchase_product" required>
+  <option value="">Loading products...</option>
+</select>
       </div>
 
       <div>
@@ -286,10 +290,9 @@
 
       <div>
         <label>Receiving Status</label>
-        <select id="purchase_receiving">
-          <option value="Not Received">Not Received</option>
-          <option value="Received">Received</option>
-        </select>
+        <select id="purchase_receiving" disabled>
+  <option value="Not Received" selected>Not Received</option>
+</select>
       </div>
 
       <div>
@@ -380,6 +383,40 @@
 const SUPABASE_URL='https://wicilnypkcumworxnxqv.supabase.co';
 const SUPABASE_KEY='sb_publishable_1FmSQ0jE7mSaeiujYneSSg_9LkRPbzX';
 const supabaseClient=window.cwbSupabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  async function loadPurchaseOptions() {
+  const supplierSelect = document.getElementById('purchase_supplier');
+  const productSelect = document.getElementById('purchase_product');
+
+  if (!supplierSelect || !productSelect) return;
+
+  supplierSelect.innerHTML = '<option value="">Loading suppliers...</option>';
+  productSelect.innerHTML = '<option value="">Loading products...</option>';
+
+  const [suppliersResult, productsResult] = await Promise.all([
+    supabaseClient.from('suppliers').select('id,name').order('name'),
+    supabaseClient.from('products').select('id,name').order('name')
+  ]);
+
+  if (suppliersResult.error || productsResult.error) {
+    msg('purchaseMessage',
+      'Loading error: ' + (suppliersResult.error?.message || productsResult.error?.message),
+      true
+    );
+    return;
+  }
+
+  supplierSelect.innerHTML =
+    '<option value="">Select supplier</option>' +
+    (suppliersResult.data || []).map(s =>
+      `<option value="${s.id}">${esc(s.name)}</option>`
+    ).join('');
+
+  productSelect.innerHTML =
+    '<option value="">Select product</option>' +
+    (productsResult.data || []).map(p =>
+      `<option value="${p.id}">${esc(p.name)}</option>`
+    ).join('');
+}
 const KEY={sales:'cwb_sales_v2',purchases:'cwb_purchases_v2',expenses:'cwb_expenses_v2',partners:'cwb_partners_v2',payroll:'cwb_payroll_v2'};
 function arr(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}}
 function setArr(k,v){localStorage.setItem(k,JSON.stringify(v))}
