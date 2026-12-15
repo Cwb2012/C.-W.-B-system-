@@ -2611,7 +2611,9 @@ async function openSocial(key){
   }
 }
  
-  (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+  window.cwbLoadMedia = async function () {
+    const client = window.cwbSupabaseClient ||
+        (typeof supabaseClient !== "undefined" ? supabaseClient : null);
 
     const viewer = document.getElementById("mediaGalleryViewer");
     const manager = document.getElementById("mediaManagerList");
