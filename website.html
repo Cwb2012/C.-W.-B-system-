@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111827">
-<meta name="description" content="Camel Work and Business Company, Bujumbura, Burundi. Automotive paint, spare parts, vehicle imports from Japan and Dubai, vehicle finishing and business planning.">
+<meta name="description" content="Camel Work and Business Company, Bujumbura, Burundi. Automotive paint, spare parts, vehicle imports, vehicle finishing and online product orders.">
 <title>Camel Work and Business Company | C.W.B</title>
 <link rel="icon" type="image/png" href="./file_000000009d80820694001bdae16e2e4b.png">
 
@@ -47,195 +47,113 @@ gap:18px;
 text-align:left;
 }
 .logo{
-width:86px;
-height:86px;
-object-fit:contain;
-background:white;
-border-radius:16px;
-padding:6px;
+width:86px;height:86px;object-fit:contain;
+background:white;border-radius:16px;padding:6px;
 }
-.brand h1{
-margin:0 0 7px;
-font-size:clamp(21px,4vw,32px);
-}
-.brand p{
-margin:0;
-color:#fbbf24;
-font-weight:bold;
-}
+.brand h1{margin:0 0 7px;font-size:clamp(21px,4vw,32px)}
+.brand p{margin:0;color:#fbbf24;font-weight:bold}
 nav{
-background:#0b1220;
-color:white;
-position:sticky;
-top:0;
-z-index:20;
-display:flex;
-align-items:center;
-justify-content:center;
-gap:18px;
-padding:13px 12px;
-flex-wrap:wrap;
+background:#0b1220;color:white;position:sticky;top:0;z-index:20;
+display:flex;align-items:center;justify-content:center;
+gap:18px;padding:13px 12px;flex-wrap:wrap;
 }
-nav a{
-text-decoration:none;
-font-size:14px;
-font-weight:bold;
-}
+nav a{text-decoration:none;font-size:14px;font-weight:bold}
 nav a:hover{color:#fbbf24}
 .lang{
-margin-left:8px;
-background:white;
-color:#111827;
-border:0;
-border-radius:7px;
-padding:8px;
-font-weight:bold;
+margin-left:8px;background:white;color:#111827;
+border:0;border-radius:7px;padding:8px;font-weight:bold;
 }
 .hero{
-position:relative;
-min-height:470px;
-overflow:hidden;
-background:#111827;
-color:white;
+position:relative;min-height:470px;overflow:hidden;
+background:#111827;color:white;
 }
 .slide{
-position:absolute;
-inset:0;
-opacity:0;
-transition:opacity 1s ease;
-background-size:cover;
-background-position:center;
-display:flex;
-align-items:center;
+position:absolute;inset:0;opacity:0;
+transition:opacity 1s ease;background-size:cover;
+background-position:center;display:flex;align-items:center;
 }
 .slide.active{opacity:1}
 .slide:before{
-content:"";
-position:absolute;
-inset:0;
+content:"";position:absolute;inset:0;
 background:linear-gradient(90deg,rgba(8,15,30,.88),rgba(8,15,30,.48),rgba(8,15,30,.12));
 }
-.slide-content{
-position:relative;
-z-index:1;
-max-width:720px;
-padding:65px 7%;
-}
-.slide h2{
-font-size:clamp(30px,5vw,52px);
-line-height:1.08;
-margin:0 0 16px;
-}
-.slide p{
-font-size:clamp(16px,2vw,19px);
-line-height:1.6;
-max-width:620px;
-margin:0;
-}
+.slide-content{position:relative;z-index:1;max-width:720px;padding:65px 7%}
+.slide h2{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:0 0 16px}
+.slide p{font-size:clamp(16px,2vw,19px);line-height:1.6;max-width:620px;margin:0}
 .btn{
-display:inline-block;
-margin-top:23px;
-background:var(--red);
-color:white;
-text-decoration:none;
-padding:14px 22px;
-border-radius:9px;
-font-weight:bold;
+display:inline-block;margin-top:23px;background:var(--red);
+color:white;text-decoration:none;padding:14px 22px;
+border-radius:9px;font-weight:bold;border:0;cursor:pointer;
 }
 .btn:hover{background:#991b1b}
-.dots{
-position:absolute;
-z-index:3;
-bottom:18px;
-left:0;
-right:0;
-text-align:center;
-}
-.dot{
-display:inline-block;
-width:10px;
-height:10px;
-border-radius:50%;
-background:#ffffff80;
-margin:0 5px;
-}
+.btn.secondary{background:var(--navy)}
+.dots{position:absolute;z-index:3;bottom:18px;left:0;right:0;text-align:center}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ffffff80;margin:0 5px}
 .dot.active{background:white}
-section{
-max-width:1120px;
-margin:auto;
-padding:54px 20px;
-}
-.section-title{
-text-align:center;
-margin-bottom:28px;
-}
-.section-title h2{
-font-size:30px;
-margin:0 0 10px;
-color:var(--navy);
-}
-.section-title p{
-color:var(--muted);
-margin:0;
-}
-.services{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-gap:17px;
-}
+section{max-width:1120px;margin:auto;padding:54px 20px}
+.section-title{text-align:center;margin-bottom:28px}
+.section-title h2{font-size:30px;margin:0 0 10px;color:var(--navy)}
+.section-title p{color:var(--muted);margin:0}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px}
 .card{
-background:white;
-padding:24px;
-border-radius:14px;
+background:white;padding:24px;border-radius:14px;
 box-shadow:0 3px 14px #0000000d;
 }
-.card h3{
-color:var(--red);
-margin:0 0 10px;
-}
-.card p{
-line-height:1.6;
-color:#475569;
-margin:0;
-}
-.about{
-background:var(--navy);
-color:white;
-max-width:none;
-}
-.about-inner{
-max-width:1120px;
-margin:auto;
-}
-.about p{
-line-height:1.8;
-color:#e2e8f0;
-}
-.values{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-gap:12px;
-}
-.value{
-background:white;
-border-radius:10px;
-padding:16px;
-text-align:center;
-font-weight:bold;
-}
-.contact{
-text-align:center;
-background:white;
-}
+.card h3{color:var(--red);margin:0 0 10px}
+.card p{line-height:1.6;color:#475569;margin:0}
+.about{background:var(--navy);color:white;max-width:none}
+.about-inner{max-width:1120px;margin:auto}
+.about p{line-height:1.8;color:#e2e8f0}
+.values{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.value{background:white;border-radius:10px;padding:16px;text-align:center;font-weight:bold}
+.contact{text-align:center;background:white}
 .contact p{line-height:1.8}
-footer{
-background:#080e19;
-color:#cbd5e1;
-text-align:center;
-padding:25px 15px;
-font-size:13px;
-}
+footer{background:#080e19;color:#cbd5e1;text-align:center;padding:25px 15px;font-size:13px}
 footer strong{color:#fbbf24}
+
+/* PHOTO, VIDEO AND SHOP */
+.gallery-grid,.shop-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:18px;
+}
+.media-card,.product-card{
+background:white;border-radius:13px;overflow:hidden;
+box-shadow:0 3px 14px #00000012;
+}
+.media-card img,.product-card img{
+width:100%;height:190px;object-fit:cover;display:block;
+}
+.media-info,.product-info{padding:15px}
+.media-info h3,.product-info h3{margin:0 0 8px;color:var(--red)}
+.media-info p,.product-info p{color:#475569;line-height:1.5}
+.video-frame{width:100%;aspect-ratio:16/9;border:0;display:block}
+.shop-price{font-weight:bold;color:var(--navy);font-size:18px}
+.shop-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.shop-actions input{width:65px;padding:10px;border:1px solid #cbd5e1;border-radius:7px}
+.shop-actions button,.cart-remove{
+border:0;border-radius:7px;padding:11px 14px;
+background:var(--red);color:white;font-weight:bold;cursor:pointer;
+}
+.shop-actions button:hover,.cart-remove:hover{background:#991b1b}
+.cart-box{
+background:white;border-radius:13px;padding:20px;
+box-shadow:0 3px 14px #00000012;margin-top:25px;
+}
+.cart-row{
+display:flex;justify-content:space-between;align-items:center;
+gap:12px;border-bottom:1px solid #e5e7eb;padding:12px 0;
+}
+.cart-total{font-size:20px;font-weight:bold;text-align:right;margin-top:18px}
+.order-form{display:grid;gap:12px;margin-top:20px}
+.order-form input,.order-form textarea{
+width:100%;padding:12px;border:1px solid #cbd5e1;
+border-radius:8px;font:inherit;
+}
+.order-form textarea{min-height:90px}
+.status{padding:12px;border-radius:8px;background:#e2e8f0;color:#111827;margin:12px 0}
+.empty{text-align:center;color:#64748b;padding:20px}
+.hidden{display:none!important}
 
 @media(max-width:600px){
 header{padding:18px 12px}
@@ -244,10 +162,8 @@ nav{gap:12px}
 nav a{font-size:12px}
 .hero{min-height:440px}
 .slide-content{padding:55px 22px}
-.topbar{
-justify-content:center;
-text-align:center;
-}
+.topbar{justify-content:center;text-align:center}
+.cart-row{align-items:flex-start;flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}
@@ -264,10 +180,7 @@ html{scroll-behavior:auto}
 </div>
 
 <header>
-<img class="logo"
-src="./file_000000009d80820694001bdae16e2e4b.png"
-alt="C.W.B Company logo">
-
+<img class="logo" src="./file_000000009d80820694001bdae16e2e4b.png" alt="C.W.B Company logo">
 <div class="brand">
 <h1>Camel Work and Business Company</h1>
 <p>“Better Quality Is Our Priority.”</p>
@@ -278,8 +191,10 @@ alt="C.W.B Company logo">
 <a href="#home" data-i18n="navHome">Home</a>
 <a href="#about" data-i18n="navAbout">About</a>
 <a href="#services" data-i18n="navServices">Services</a>
+<a href="#photos" data-i18n="navPhotos">Photos</a>
+<a href="#videos" data-i18n="navVideos">Videos</a>
+<a href="#shop" data-i18n="navShop">Shop</a>
 <a href="#contact" data-i18n="navContact">Contact</a>
-
 <select class="lang" id="languageSelect" aria-label="Choose language">
 <option value="en">English</option>
 <option value="fr">Français</option>
@@ -290,108 +205,59 @@ alt="C.W.B Company logo">
 <main>
 
 <section id="home" class="hero">
-
-<article class="slide active"
-style="background-image:url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1900&q=85')">
+<article class="slide active" style="background-image:url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1900&q=85')">
 <div class="slide-content">
 <h2 data-i18n="slide1Title">Your Trusted Partner for Automotive Excellence</h2>
 <p data-i18n="slide1Text">Discover quality automotive products and services, with vehicles available by order from Japan and Dubai.</p>
 <a class="btn" href="#services" data-i18n="discover">Discover Our Services</a>
 </div>
 </article>
-
-<article class="slide"
-style="background-image:url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1900&q=85')">
+<article class="slide" style="background-image:url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1900&q=85')">
 <div class="slide-content">
 <h2 data-i18n="slide2Title">Your Dream Vehicle, Ordered for You</h2>
 <p data-i18n="slide2Text">C.W.B assists customers with vehicle orders from Japan and Dubai.</p>
 <a class="btn" href="#contact" data-i18n="contactUs">Contact Us</a>
 </div>
 </article>
-
-<article class="slide"
-style="background-image:url('https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1900&q=85')">
+<article class="slide" style="background-image:url('https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1900&q=85')">
 <div class="slide-content">
 <h2 data-i18n="slide3Title">Quality Automotive Paint and Finishing</h2>
 <p data-i18n="slide3Text">Automotive paint products, vehicle finishing and restoration solutions.</p>
 <a class="btn" href="#services" data-i18n="discover">Discover Our Services</a>
 </div>
 </article>
-
 <div class="dots" aria-hidden="true">
-<span class="dot active"></span>
-<span class="dot"></span>
-<span class="dot"></span>
+<span class="dot active"></span><span class="dot"></span><span class="dot"></span>
 </div>
-
 </section>
 
 <section id="services">
-
 <div class="section-title">
 <h2 data-i18n="servicesTitle">Our Services</h2>
 <p data-i18n="servicesIntro">Quality solutions for vehicles and business needs.</p>
 </div>
-
 <div class="services">
-
-<div class="card">
-<h3 data-i18n="paintTitle">Automotive Paint</h3>
-<p data-i18n="paintText">Automotive paint products and professional finishing solutions.</p>
-</div>
-
-<div class="card">
-<h3 data-i18n="partsTitle">Spare Parts</h3>
-<p data-i18n="partsText">Supply of vehicle spare parts and related automotive products.</p>
-</div>
-
-<div class="card">
-<h3 data-i18n="finishTitle">Vehicle Finishing</h3>
-<p data-i18n="finishText">Professional vehicle finishing, appearance improvement and restoration.</p>
-</div>
-
-<div class="card">
-<h3 data-i18n="importsTitle">Vehicles from Japan and Dubai</h3>
-<p data-i18n="importsText">Vehicle sourcing and orders from Japan and Dubai, according to customer needs.</p>
-</div>
-
-<div class="card">
-<h3 data-i18n="planningTitle">Business Planning</h3>
-<p data-i18n="planningText">Business planning, development ideas, organization and practical business support.</p>
-</div>
-
+<div class="card"><h3 data-i18n="paintTitle">Automotive Paint</h3><p data-i18n="paintText">Automotive paint products and professional finishing solutions.</p></div>
+<div class="card"><h3 data-i18n="partsTitle">Spare Parts</h3><p data-i18n="partsText">Supply of vehicle spare parts and related automotive products.</p></div>
+<div class="card"><h3 data-i18n="finishTitle">Vehicle Finishing</h3><p data-i18n="finishText">Professional vehicle finishing, appearance improvement and restoration.</p></div>
+<div class="card"><h3 data-i18n="importsTitle">Vehicles from Japan and Dubai</h3><p data-i18n="importsText">Vehicle sourcing and orders from Japan and Dubai, according to customer needs.</p></div>
+<div class="card"><h3 data-i18n="planningTitle">Business Planning</h3><p data-i18n="planningText">Business planning, development ideas, organization and practical business support.</p></div>
 </div>
 </section>
 
 <section class="about" id="about">
 <div class="about-inner">
-
-<div class="section-title">
-<h2 style="color:white" data-i18n="aboutTitle">About C.W.B</h2>
-</div>
-
-<p data-i18n="aboutText">
-Camel Work and Business Company (C.W.B) is a diversified company based in Bujumbura, Burundi. The company brings together automotive paint, spare parts, vehicle finishing, vehicle orders from Japan and Dubai, and business planning services under one professional identity.
-</p>
-
+<div class="section-title"><h2 style="color:white" data-i18n="aboutTitle">About C.W.B</h2></div>
+<p data-i18n="aboutText">Camel Work and Business Company (C.W.B) is a diversified company based in Bujumbura, Burundi. The company brings together automotive paint, spare parts, vehicle finishing, vehicle orders from Japan and Dubai, and business planning services under one professional identity.</p>
 <h3 data-i18n="visionTitle">Our Vision</h3>
-<p data-i18n="visionText">
-To become a trusted and respected automotive and business services company in Bujumbura and throughout Burundi.
-</p>
-
+<p data-i18n="visionText">To become a trusted and respected automotive and business services company in Bujumbura and throughout Burundi.</p>
 <h3 data-i18n="missionTitle">Our Mission</h3>
-<p data-i18n="missionText">
-To provide reliable, affordable and high-quality products and services while treating every customer with respect.
-</p>
-
+<p data-i18n="missionText">To provide reliable, affordable and high-quality products and services while treating every customer with respect.</p>
 </div>
 </section>
 
 <section>
-<div class="section-title">
-<h2 data-i18n="valuesTitle">Our Core Values</h2>
-</div>
-
+<div class="section-title"><h2 data-i18n="valuesTitle">Our Core Values</h2></div>
 <div class="values">
 <div class="value" data-i18n="v1">Quality</div>
 <div class="value" data-i18n="v2">Customer Satisfaction</div>
@@ -402,24 +268,64 @@ To provide reliable, affordable and high-quality products and services while tre
 </div>
 </section>
 
+<!-- PUBLIC PHOTO GALLERY -->
+<section id="photos">
+<div class="section-title">
+<h2 data-i18n="photosTitle">Photo Gallery</h2>
+<p data-i18n="photosIntro">Discover C.W.B products and activities.</p>
+</div>
+<div id="photoStatus" class="status" data-i18n="loadingPhotos">Loading photos...</div>
+<div id="photoGallery" class="gallery-grid"></div>
+</section>
+
+<!-- PUBLIC YOUTUBE GALLERY -->
+<section id="videos">
+<div class="section-title">
+<h2 data-i18n="videosTitle">Video Gallery</h2>
+<p data-i18n="videosIntro">Watch C.W.B videos and presentations.</p>
+</div>
+<div id="videoStatus" class="status" data-i18n="loadingVideos">Loading videos...</div>
+<div id="videoGallery" class="gallery-grid"></div>
+</section>
+
+<!-- ONLINE SHOP -->
+<section id="shop">
+<div class="section-title">
+<h2 data-i18n="shopTitle">C.W.B Online Shop</h2>
+<p data-i18n="shopIntro">Choose products and send your order request to C.W.B.</p>
+</div>
+<div id="shopStatus" class="status" data-i18n="loadingProducts">Loading products...</div>
+<div id="shopProducts" class="shop-grid"></div>
+
+<div class="cart-box">
+<h2 data-i18n="cartTitle">Your Shopping Cart</h2>
+<div id="cartItems"><p class="empty" data-i18n="cartEmpty">Your cart is empty.</p></div>
+<div class="cart-total" id="cartTotal"></div>
+
+<form id="orderForm" class="order-form">
+<h3 data-i18n="orderDetails">Customer details</h3>
+<input id="customerName" type="text" maxlength="100" required placeholder="Full name">
+<input id="customerPhone" type="tel" maxlength="30" required placeholder="Phone / WhatsApp">
+<input id="customerEmail" type="email" maxlength="150" placeholder="Email (optional)">
+<textarea id="customerMessage" maxlength="1000" placeholder="Additional message (optional)"></textarea>
+<button class="btn" type="submit" data-i18n="sendOrder">Send order request</button>
+<p id="orderStatus" role="status"></p>
+</form>
+</div>
+</section>
+
 <section class="contact" id="contact">
 <div class="section-title">
 <h2 data-i18n="contactTitle">Contact C.W.B</h2>
 <p data-i18n="contactIntro">Talk to us about our products and services.</p>
 </div>
-
 <p>
 <strong>Camel Work and Business Company (C.W.B)</strong><br>
 <span data-i18n="location">Bujumbura, Burundi</span><br>
 +257 674 815 64<br>
 +257 621 800 32
 </p>
-
-<a class="btn"
-href="https://wa.me/25767481564"
-target="_blank"
-rel="noopener"
-data-i18n="whatsapp">Contact us on WhatsApp</a>
+<a class="btn" href="https://wa.me/25767481564" target="_blank" rel="noopener" data-i18n="whatsapp">Contact us on WhatsApp</a>
 </section>
 
 </main>
@@ -431,12 +337,25 @@ data-i18n="whatsapp">Contact us on WhatsApp</a>
 <span data-i18n="rights">All rights reserved.</span>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const translations = {
+"use strict";
 
+/* SUPABASE PUBLIC CONNECTION */
+const SUPABASE_URL = "https://wicilnypkcumworxnxqv.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_1FmSQ0jE7mSaeiujYneSSg_9LkRPbzX";
+const GALLERY_BUCKET = "cwb-gallery";
+
+const db = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+/* TRANSLATIONS */
+const translations = {
 en:{
 location:"Bujumbura, Burundi",
 navHome:"Home",navAbout:"About",navServices:"Services",navContact:"Contact",
+navPhotos:"Photos",navVideos:"Videos",navShop:"Shop",
 slide1Title:"Your Trusted Partner for Automotive Excellence",
 slide1Text:"Discover quality automotive products and services, with vehicles available by order from Japan and Dubai.",
 slide2Title:"Your Dream Vehicle, Ordered for You",
@@ -444,37 +363,39 @@ slide2Text:"C.W.B assists customers with vehicle orders from Japan and Dubai.",
 slide3Title:"Quality Automotive Paint and Finishing",
 slide3Text:"Automotive paint products, vehicle finishing and restoration solutions.",
 discover:"Discover Our Services",contactUs:"Contact Us",
-servicesTitle:"Our Services",
-servicesIntro:"Quality solutions for vehicles and business needs.",
-paintTitle:"Automotive Paint",
-paintText:"Automotive paint products and professional finishing solutions.",
-partsTitle:"Spare Parts",
-partsText:"Supply of vehicle spare parts and related automotive products.",
-finishTitle:"Vehicle Finishing",
-finishText:"Professional vehicle finishing, appearance improvement and restoration.",
-importsTitle:"Vehicles from Japan and Dubai",
-importsText:"Vehicle sourcing and orders from Japan and Dubai, according to customer needs.",
-planningTitle:"Business Planning",
-planningText:"Business planning, development ideas, organization and practical business support.",
+servicesTitle:"Our Services",servicesIntro:"Quality solutions for vehicles and business needs.",
+paintTitle:"Automotive Paint",paintText:"Automotive paint products and professional finishing solutions.",
+partsTitle:"Spare Parts",partsText:"Supply of vehicle spare parts and related automotive products.",
+finishTitle:"Vehicle Finishing",finishText:"Professional vehicle finishing, appearance improvement and restoration.",
+importsTitle:"Vehicles from Japan and Dubai",importsText:"Vehicle sourcing and orders from Japan and Dubai, according to customer needs.",
+planningTitle:"Business Planning",planningText:"Business planning, development ideas, organization and practical business support.",
 aboutTitle:"About C.W.B",
 aboutText:"Camel Work and Business Company (C.W.B) is a diversified company based in Bujumbura, Burundi. The company brings together automotive paint, spare parts, vehicle finishing, vehicle orders from Japan and Dubai, and business planning services under one professional identity.",
-visionTitle:"Our Vision",
-visionText:"To become a trusted and respected automotive and business services company in Bujumbura and throughout Burundi.",
-missionTitle:"Our Mission",
-missionText:"To provide reliable, affordable and high-quality products and services while treating every customer with respect.",
+visionTitle:"Our Vision",visionText:"To become a trusted and respected automotive and business services company in Bujumbura and throughout Burundi.",
+missionTitle:"Our Mission",missionText:"To provide reliable, affordable and high-quality products and services while treating every customer with respect.",
 valuesTitle:"Our Core Values",
-v1:"Quality",v2:"Customer Satisfaction",v3:"Professionalism",
-v4:"Integrity",v5:"Innovation",v6:"Reliability",
-contactTitle:"Contact C.W.B",
-contactIntro:"Talk to us about our products and services.",
-whatsapp:"Contact us on WhatsApp",
-slogan:"Better Quality Is Our Priority.",
-rights:"All rights reserved."
+v1:"Quality",v2:"Customer Satisfaction",v3:"Professionalism",v4:"Integrity",v5:"Innovation",v6:"Reliability",
+contactTitle:"Contact C.W.B",contactIntro:"Talk to us about our products and services.",
+whatsapp:"Contact us on WhatsApp",slogan:"Better Quality Is Our Priority.",rights:"All rights reserved.",
+photosTitle:"Photo Gallery",photosIntro:"Discover C.W.B products and activities.",
+videosTitle:"Video Gallery",videosIntro:"Watch C.W.B videos and presentations.",
+shopTitle:"C.W.B Online Shop",shopIntro:"Choose products and send your order request to C.W.B.",
+loadingPhotos:"Loading photos...",loadingVideos:"Loading videos...",loadingProducts:"Loading products...",
+cartTitle:"Your Shopping Cart",cartEmpty:"Your cart is empty.",orderDetails:"Customer details",
+sendOrder:"Send order request",addCart:"Add to cart",priceOnRequest:"Price on request",
+indicative:"Indicative price — to confirm",fixed:"Fixed price",remove:"Remove",
+photoError:"Unable to load photos.",videoError:"Unable to load videos.",
+productError:"Unable to load products.",noPhotos:"No photos published yet.",
+noVideos:"No videos published yet.",noProducts:"No products available yet.",
+needCart:"Please add at least one product to your cart.",
+orderSent:"Your order request is ready. WhatsApp will open so you can send it to C.W.B.",
+orderFailed:"Unable to prepare your order. Please try again.",
+quantity:"Quantity"
 },
-
 fr:{
 location:"Bujumbura, Burundi",
 navHome:"Accueil",navAbout:"À propos",navServices:"Services",navContact:"Contact",
+navPhotos:"Photos",navVideos:"Vidéos",navShop:"Boutique",
 slide1Title:"Votre partenaire de confiance pour l'automobile",
 slide1Text:"Découvrez nos produits et services automobiles de qualité, avec des véhicules disponibles sur commande depuis le Japon et Dubaï.",
 slide2Title:"Le véhicule de vos rêves, sur commande",
@@ -482,37 +403,39 @@ slide2Text:"C.W.B vous accompagne dans la commande de véhicules depuis le Japon
 slide3Title:"Peintures automobiles et finition de qualité",
 slide3Text:"Produits de peinture automobile, finition et solutions de restauration de véhicules.",
 discover:"Découvrir nos services",contactUs:"Nous contacter",
-servicesTitle:"Nos services",
-servicesIntro:"Des solutions de qualité pour les véhicules et les besoins des entreprises.",
-paintTitle:"Peintures automobiles",
-paintText:"Produits de peinture automobile et solutions professionnelles de finition.",
-partsTitle:"Pièces de rechange",
-partsText:"Fourniture de pièces de rechange et de produits automobiles.",
-finishTitle:"Finition automobile",
-finishText:"Finition professionnelle, amélioration de l'apparence et restauration des véhicules.",
-importsTitle:"Véhicules du Japon et de Dubaï",
-importsText:"Recherche et commande de véhicules depuis le Japon et Dubaï selon les besoins des clients.",
-planningTitle:"Planification d'entreprise",
-planningText:"Planification, idées de développement, organisation et accompagnement pratique des entreprises.",
+servicesTitle:"Nos services",servicesIntro:"Des solutions de qualité pour les véhicules et les besoins des entreprises.",
+paintTitle:"Peintures automobiles",paintText:"Produits de peinture automobile et solutions professionnelles de finition.",
+partsTitle:"Pièces de rechange",partsText:"Fourniture de pièces de rechange et de produits automobiles.",
+finishTitle:"Finition automobile",finishText:"Finition professionnelle, amélioration de l'apparence et restauration des véhicules.",
+importsTitle:"Véhicules du Japon et de Dubaï",importsText:"Recherche et commande de véhicules depuis le Japon et Dubaï selon les besoins des clients.",
+planningTitle:"Planification d'entreprise",planningText:"Planification, idées de développement, organisation et accompagnement pratique des entreprises.",
 aboutTitle:"À propos de C.W.B",
 aboutText:"Camel Work and Business Company (C.W.B) est une entreprise diversifiée basée à Bujumbura, au Burundi. Elle réunit les peintures automobiles, les pièces de rechange, la finition automobile, la commande de véhicules depuis le Japon et Dubaï ainsi que les services de planification d'entreprise.",
-visionTitle:"Notre vision",
-visionText:"Devenir une entreprise de référence et de confiance dans les services automobiles et commerciaux à Bujumbura et dans tout le Burundi.",
-missionTitle:"Notre mission",
-missionText:"Fournir des produits et services fiables, accessibles et de haute qualité, en respectant chaque client.",
+visionTitle:"Notre vision",visionText:"Devenir une entreprise de référence et de confiance dans les services automobiles et commerciaux à Bujumbura et dans tout le Burundi.",
+missionTitle:"Notre mission",missionText:"Fournir des produits et services fiables, accessibles et de haute qualité, en respectant chaque client.",
 valuesTitle:"Nos valeurs fondamentales",
-v1:"Qualité",v2:"Satisfaction client",v3:"Professionnalisme",
-v4:"Intégrité",v5:"Innovation",v6:"Fiabilité",
-contactTitle:"Contacter C.W.B",
-contactIntro:"Parlez-nous de nos produits et services.",
-whatsapp:"Nous contacter sur WhatsApp",
-slogan:"La meilleure qualité est notre priorité.",
-rights:"Tous droits réservés."
+v1:"Qualité",v2:"Satisfaction client",v3:"Professionnalisme",v4:"Intégrité",v5:"Innovation",v6:"Fiabilité",
+contactTitle:"Contacter C.W.B",contactIntro:"Parlez-nous de nos produits et services.",
+whatsapp:"Nous contacter sur WhatsApp",slogan:"La meilleure qualité est notre priorité.",rights:"Tous droits réservés.",
+photosTitle:"Galerie photos",photosIntro:"Découvrez les produits et activités de C.W.B.",
+videosTitle:"Galerie vidéos",videosIntro:"Regardez les vidéos et présentations de C.W.B.",
+shopTitle:"Boutique en ligne C.W.B",shopIntro:"Choisissez vos produits et envoyez votre demande à C.W.B.",
+loadingPhotos:"Chargement des photos...",loadingVideos:"Chargement des vidéos...",loadingProducts:"Chargement des produits...",
+cartTitle:"Votre panier",cartEmpty:"Votre panier est vide.",orderDetails:"Coordonnées du client",
+sendOrder:"Envoyer la demande de commande",addCart:"Ajouter au panier",priceOnRequest:"Prix sur demande",
+indicative:"Prix indicatif — à confirmer",fixed:"Prix fixe",remove:"Retirer",
+photoError:"Impossible de charger les photos.",videoError:"Impossible de charger les vidéos.",
+productError:"Impossible de charger les produits.",noPhotos:"Aucune photo publiée pour le moment.",
+noVideos:"Aucune vidéo publiée pour le moment.",noProducts:"Aucun produit disponible pour le moment.",
+needCart:"Veuillez ajouter au moins un produit dans votre panier.",
+orderSent:"Votre demande est prête. WhatsApp va s'ouvrir pour l'envoyer à C.W.B.",
+orderFailed:"Impossible de préparer votre commande. Réessayez.",
+quantity:"Quantité"
 },
-
 sw:{
 location:"Bujumbura, Burundi",
 navHome:"Mwanzo",navAbout:"Kuhusu Sisi",navServices:"Huduma",navContact:"Mawasiliano",
+navPhotos:"Picha",navVideos:"Video",navShop:"Duka",
 slide1Title:"Mshirika Wako wa Kuaminika katika Huduma za Magari",
 slide1Text:"Pata bidhaa na huduma bora za magari, pamoja na magari yanayoagizwa kwa oda kutoka Japani na Dubai.",
 slide2Title:"Gari la Ndoto Zako, kwa Oda",
@@ -520,77 +443,328 @@ slide2Text:"C.W.B inakusaidia kuagiza magari kutoka Japani na Dubai.",
 slide3Title:"Rangi Bora za Magari na Umaliziaji",
 slide3Text:"Bidhaa za rangi za magari, umaliziaji na huduma za kurekebisha magari.",
 discover:"Tazama Huduma Zetu",contactUs:"Wasiliana Nasi",
-servicesTitle:"Huduma Zetu",
-servicesIntro:"Suluhisho bora kwa magari na mahitaji ya biashara.",
-paintTitle:"Rangi za Magari",
-paintText:"Bidhaa za rangi za magari na huduma za kitaalamu za umaliziaji.",
-partsTitle:"Vipuri vya Magari",
-partsText:"Ugavi wa vipuri na bidhaa nyingine zinazohusiana na magari.",
-finishTitle:"Umaliziaji wa Magari",
-finishText:"Umaliziaji wa kitaalamu, kuboresha mwonekano na kurekebisha magari.",
-importsTitle:"Magari kutoka Japani na Dubai",
-importsText:"Kutafuta na kuagiza magari kutoka Japani na Dubai kulingana na mahitaji ya wateja.",
-planningTitle:"Mipango ya Biashara",
-planningText:"Mipango ya biashara, mawazo ya maendeleo, mpangilio na ushauri wa vitendo wa biashara.",
+servicesTitle:"Huduma Zetu",servicesIntro:"Suluhisho bora kwa magari na mahitaji ya biashara.",
+paintTitle:"Rangi za Magari",paintText:"Bidhaa za rangi za magari na huduma za kitaalamu za umaliziaji.",
+partsTitle:"Vipuri vya Magari",partsText:"Ugavi wa vipuri na bidhaa nyingine zinazohusiana na magari.",
+finishTitle:"Umaliziaji wa Magari",finishText:"Umaliziaji wa kitaalamu, kuboresha mwonekano na kurekebisha magari.",
+importsTitle:"Magari kutoka Japani na Dubai",importsText:"Kutafuta na kuagiza magari kutoka Japani na Dubai kulingana na mahitaji ya wateja.",
+planningTitle:"Mipango ya Biashara",planningText:"Mipango ya biashara, mawazo ya maendeleo, mpangilio na ushauri wa vitendo wa biashara.",
 aboutTitle:"Kuhusu C.W.B",
 aboutText:"Camel Work and Business Company (C.W.B) ni kampuni yenye shughuli mbalimbali iliyoko Bujumbura, Burundi. Kampuni inajihusisha na rangi za magari, vipuri, umaliziaji wa magari, uagizaji wa magari kutoka Japani na Dubai, pamoja na mipango ya biashara.",
-visionTitle:"Maono Yetu",
-visionText:"Kuwa kampuni inayoaminika na kuheshimiwa katika huduma za magari na biashara mjini Bujumbura na kote Burundi.",
-missionTitle:"Dhamira Yetu",
-missionText:"Kutoa bidhaa na huduma za kuaminika, nafuu na zenye ubora wa juu, huku tukimheshimu kila mteja.",
+visionTitle:"Maono Yetu",visionText:"Kuwa kampuni inayoaminika na kuheshimiwa katika huduma za magari na biashara mjini Bujumbura na kote Burundi.",
+missionTitle:"Dhamira Yetu",missionText:"Kutoa bidhaa na huduma za kuaminika, nafuu na zenye ubora wa juu, huku tukimheshimu kila mteja.",
 valuesTitle:"Thamani Zetu",
-v1:"Ubora",v2:"Kuridhika kwa Wateja",v3:"Utaalamu",
-v4:"Uadilifu",v5:"Ubunifu",v6:"Uaminifu",
-contactTitle:"Wasiliana na C.W.B",
-contactIntro:"Wasiliana nasi kuhusu bidhaa na huduma zetu.",
-whatsapp:"Wasiliana nasi kupitia WhatsApp",
-slogan:"Ubora Bora ni Kipaumbele Chetu.",
-rights:"Haki zote zimehifadhiwa."
+v1:"Ubora",v2:"Kuridhika kwa Wateja",v3:"Utaalamu",v4:"Uadilifu",v5:"Ubunifu",v6:"Uaminifu",
+contactTitle:"Wasiliana na C.W.B",contactIntro:"Wasiliana nasi kuhusu bidhaa na huduma zetu.",
+whatsapp:"Wasiliana nasi kupitia WhatsApp",slogan:"Ubora Bora ni Kipaumbele Chetu.",rights:"Haki zote zimehifadhiwa.",
+photosTitle:"Picha",photosIntro:"Tazama bidhaa na shughuli za C.W.B.",
+videosTitle:"Video",videosIntro:"Tazama video na mawasilisho ya C.W.B.",
+shopTitle:"Duka la C.W.B",shopIntro:"Chagua bidhaa na utume ombi lako kwa C.W.B.",
+loadingPhotos:"Inapakia picha...",loadingVideos:"Inapakia video...",loadingProducts:"Inapakia bidhaa...",
+cartTitle:"Kikapu Chako",cartEmpty:"Kikapu chako hakina bidhaa.",orderDetails:"Taarifa za mteja",
+sendOrder:"Tuma ombi la oda",addCart:"Ongeza kwenye kikapu",priceOnRequest:"Bei kwa maombi",
+indicative:"Bei ya makadirio — itathibitishwa",fixed:"Bei maalum",remove:"Ondoa",
+photoError:"Imeshindikana kupakia picha.",videoError:"Imeshindikana kupakia video.",
+productError:"Imeshindikana kupakia bidhaa.",noPhotos:"Hakuna picha zilizowekwa bado.",
+noVideos:"Hakuna video zilizowekwa bado.",noProducts:"Hakuna bidhaa kwa sasa.",
+needCart:"Tafadhali ongeza bidhaa kwenye kikapu.",
+orderSent:"Ombi lako liko tayari. WhatsApp itafunguka ili ulitume kwa C.W.B.",
+orderFailed:"Imeshindikana kuandaa oda yako. Jaribu tena.",
+quantity:"Idadi"
 }
-
 };
 
+let currentLanguage="en";
 const languageSelect=document.getElementById("languageSelect");
 
+function tr(key){
+return translations[currentLanguage]?.[key] || translations.en[key] || key;
+}
 function setLanguage(lang){
-const dict=translations[lang]||translations.en;
-document.documentElement.lang=lang;
-
+currentLanguage=translations[lang]?lang:"en";
+document.documentElement.lang=currentLanguage;
 document.querySelectorAll("[data-i18n]").forEach(el=>{
 const key=el.getAttribute("data-i18n");
-if(dict[key]) el.textContent=dict[key];
+if(translations[currentLanguage][key]) el.textContent=translations[currentLanguage][key];
 });
-
-languageSelect.value=lang;
+languageSelect.value=currentLanguage;
+renderCart();
 }
-
-languageSelect.addEventListener("change",e=>{
-setLanguage(e.target.value);
-});
-
+languageSelect.addEventListener("change",e=>setLanguage(e.target.value));
 setLanguage("en");
 
+/* HERO SLIDER */
 const slides=[...document.querySelectorAll(".slide")];
 const dots=[...document.querySelectorAll(".dot")];
 let currentSlide=0;
-
 function showSlide(index){
-slides.forEach((slide,i)=>{
-slide.classList.toggle("active",i===index);
-});
-dots.forEach((dot,i)=>{
-dot.classList.toggle("active",i===index);
-});
+slides.forEach((slide,i)=>slide.classList.toggle("active",i===index));
+dots.forEach((dot,i)=>dot.classList.toggle("active",i===index));
 currentSlide=index;
 }
-
 if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-setInterval(()=>{
-showSlide((currentSlide+1)%slides.length);
-},5000);
+setInterval(()=>showSlide((currentSlide+1)%slides.length),5000);
+}
+document.getElementById("year").textContent=new Date().getFullYear();
+
+/* SAFE HTML HELPERS */
+function safeText(value){
+return String(value ?? "").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[char]));
+}
+function safeHttpUrl(value){
+try{
+const url=new URL(value,window.location.href);
+return ["http:","https:"].includes(url.protocol)?url.href:"";
+}catch(e){return "";}
+}
+function setStatus(id,message){
+const el=document.getElementById(id);
+if(el) el.textContent=message;
+}
+function showSupabaseError(prefix,error){
+console.error(prefix,error);
+return prefix+(error?.message?": "+error.message:"");
 }
 
-document.getElementById("year").textContent=new Date().getFullYear();
+/* PHOTO GALLERY */
+async function loadPhotos(){
+const gallery=document.getElementById("photoGallery");
+if(!db){
+setStatus("photoStatus","Supabase connection is unavailable.");
+return;
+}
+try{
+const {data,error}=await db.from("gallery_items")
+.select("id,title,description,item_type,media_type,file_url,media_url,storage_path,created_at")
+.order("created_at",{ascending:false});
+if(error) throw error;
+
+gallery.innerHTML="";
+const photos=(data||[]).filter(item=>{
+const type=String(item.media_type||item.item_type||"photo").toLowerCase();
+return type==="photo"||type==="image"||type==="picture";
+});
+if(!photos.length){
+setStatus("photoStatus",tr("noPhotos"));
+return;
+}
+setStatus("photoStatus","");
+photos.forEach(item=>{
+let imageUrl=item.media_url||item.file_url||"";
+if(item.storage_path){
+const {data:publicData}=db.storage.from(GALLERY_BUCKET).getPublicUrl(item.storage_path);
+imageUrl=publicData?.publicUrl||imageUrl;
+}
+imageUrl=safeHttpUrl(imageUrl);
+if(!imageUrl) return;
+const card=document.createElement("article");
+card.className="media-card";
+const img=document.createElement("img");
+img.src=imageUrl;img.alt=item.title||"C.W.B photo";img.loading="lazy";
+const info=document.createElement("div");
+info.className="media-info";
+const title=document.createElement("h3");title.textContent=item.title||"C.W.B";
+const desc=document.createElement("p");desc.textContent=item.description||"";
+info.append(title,desc);card.append(img,info);gallery.append(card);
+});
+}catch(error){
+setStatus("photoStatus",showSupabaseError(tr("photoError"),error));
+}
+}
+
+/* YOUTUBE VIDEO GALLERY */
+function getYoutubeId(value){
+try{
+const url=new URL(value);
+let id="";
+if(url.hostname.includes("youtu.be")) id=url.pathname.slice(1);
+else if(url.hostname.includes("youtube.com")){
+if(url.pathname==="/watch") id=url.searchParams.get("v")||"";
+else if(url.pathname.startsWith("/embed/")) id=url.pathname.split("/")[2]||"";
+else if(url.pathname.startsWith("/shorts/")) id=url.pathname.split("/")[2]||"";
+}
+return /^[A-Za-z0-9_-]{11}$/.test(id)?id:"";
+}catch(e){return "";}
+}
+async function loadVideos(){
+const gallery=document.getElementById("videoGallery");
+if(!db){setStatus("videoStatus","Supabase connection is unavailable.");return;}
+try{
+const {data,error}=await db.from("cwb_youtube_videos")
+.select("id,title,description,category,youtube_url,created_at")
+.eq("is_active",true).order("created_at",{ascending:false});
+if(error) throw error;
+gallery.innerHTML="";
+if(!data?.length){setStatus("videoStatus",tr("noVideos"));return;}
+setStatus("videoStatus","");
+data.forEach(video=>{
+const videoId=getYoutubeId(video.youtube_url);
+if(!videoId) return;
+const card=document.createElement("article");card.className="media-card";
+const frame=document.createElement("iframe");
+frame.className="video-frame";
+frame.src="https://www.youtube-nocookie.com/embed/"+videoId;
+frame.title=video.title||"C.W.B video";
+frame.loading="lazy";
+frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+frame.allowFullscreen=true;
+const info=document.createElement("div");info.className="media-info";
+const title=document.createElement("h3");title.textContent=video.title||"C.W.B";
+const category=document.createElement("p");category.textContent=video.category||"";
+const desc=document.createElement("p");desc.textContent=video.description||"";
+info.append(title,category,desc);card.append(frame,info);gallery.append(card);
+});
+}catch(error){
+setStatus("videoStatus",showSupabaseError(tr("videoError"),error));
+}
+}
+
+/* ONLINE SHOP
+Expected public table: cwb_public_products
+Columns: id, name, description, image_url, price, price_type, is_active
+price_type values: fixed, on_request, indicative
+*/
+let cart=[];
+let products=[];
+
+function formatPrice(value){
+const amount=Number(value);
+return Number.isFinite(amount)&&amount>0
+?amount.toLocaleString("en-US")+" BIF":tr("priceOnRequest");
+}
+function getProductPriceLabel(product){
+const type=String(product.price_type||"on_request").toLowerCase();
+if(type==="fixed") return tr("fixed")+": "+formatPrice(product.price);
+if(type==="indicative") return tr("indicative")+": "+formatPrice(product.price);
+return tr("priceOnRequest");
+}
+async function loadProducts(){
+const container=document.getElementById("shopProducts");
+if(!db){setStatus("shopStatus","Supabase connection is unavailable.");return;}
+try{
+const {data,error}=await db.from("cwb_public_products")
+.select("id,name,description,image_url,price,price_type,is_active")
+.eq("is_active",true).order("name",{ascending:true});
+if(error) throw error;
+products=data||[];
+container.innerHTML="";
+if(!products.length){setStatus("shopStatus",tr("noProducts"));return;}
+setStatus("shopStatus","");
+products.forEach(product=>{
+const card=document.createElement("article");card.className="product-card";
+const imageUrl=safeHttpUrl(product.image_url||"");
+if(imageUrl){
+const img=document.createElement("img");
+img.src=imageUrl;img.alt=product.name||"C.W.B product";img.loading="lazy";
+card.append(img);
+}
+const info=document.createElement("div");info.className="product-info";
+const title=document.createElement("h3");title.textContent=product.name||"";
+const desc=document.createElement("p");desc.textContent=product.description||"";
+const price=document.createElement("p");price.className="shop-price";price.textContent=getProductPriceLabel(product);
+const actions=document.createElement("div");actions.className="shop-actions";
+const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max="99";qty.value="1";qty.setAttribute("aria-label",tr("quantity"));
+const add=document.createElement("button");add.type="button";add.textContent=tr("addCart");
+add.addEventListener("click",()=>addToCart(product.id,qty.value));
+actions.append(qty,add);info.append(title,desc,price,actions);card.append(info);container.append(card);
+});
+}catch(error){
+setStatus("shopStatus",showSupabaseError(tr("productError"),error));
+}
+}
+function addToCart(productId,quantity){
+const product=products.find(p=>String(p.id)===String(productId));
+const qty=Math.max(1,Math.min(99,parseInt(quantity,10)||1));
+if(!product)return;
+const existing=cart.find(item=>String(item.id)===String(productId));
+if(existing) existing.quantity=Math.min(99,existing.quantity+qty);
+else cart.push({id:product.id,name:product.name,price:Number(product.price)||0,price_type:product.price_type||"on_request",quantity:qty});
+renderCart();
+}
+function removeFromCart(productId){
+cart=cart.filter(item=>String(item.id)!==String(productId));
+renderCart();
+}
+function renderCart(){
+const container=document.getElementById("cartItems");
+const totalEl=document.getElementById("cartTotal");
+if(!container||!totalEl)return;
+container.innerHTML="";
+if(!cart.length){
+const empty=document.createElement("p");empty.className="empty";empty.textContent=tr("cartEmpty");
+container.append(empty);totalEl.textContent="";return;
+}
+let total=0;
+cart.forEach(item=>{
+const row=document.createElement("div");row.className="cart-row";
+const text=document.createElement("span");
+text.textContent=item.name+" × "+item.quantity;
+const isFixed=String(item.price_type).toLowerCase()==="fixed";
+if(isFixed) total+=item.price*item.quantity;
+const price=document.createElement("strong");
+price.textContent=isFixed?formatPrice(item.price*item.quantity):tr("priceOnRequest");
+const remove=document.createElement("button");remove.className="cart-remove";remove.type="button";
+remove.textContent=tr("remove");remove.addEventListener("click",()=>removeFromCart(item.id));
+row.append(text,price,remove);container.append(row);
+});
+const hasRequestPrice=cart.some(item=>String(item.price_type).toLowerCase()!=="fixed");
+totalEl.textContent=(hasRequestPrice?"Total partiel: ":"Total: ")+formatPrice(total)+(hasRequestPrice?" — prix à confirmer":"");
+}
+
+/* ORDER REQUEST VIA WHATSAPP
+No payment is collected by this website.
+*/
+document.getElementById("orderForm").addEventListener("submit",event=>{
+event.preventDefault();
+const status=document.getElementById("orderStatus");
+if(!cart.length){status.textContent=tr("needCart");return;}
+const name=document.getElementById("customerName").value.trim();
+const phone=document.getElementById("customerPhone").value.trim();
+const email=document.getElementById("customerEmail").value.trim();
+const message=document.getElementById("customerMessage").value.trim();
+if(!name||!phone){status.textContent="Please enter your name and phone number.";return;}
+
+const lines=cart.map(item=>{
+const price=String(item.price_type).toLowerCase()==="fixed"
+?formatPrice(item.price*item.quantity)
+:tr("priceOnRequest")+" / "+tr("indicative");
+return "- "+item.name+" | Qty: "+item.quantity+" | "+price;
+});
+const total=cart.reduce((sum,item)=>{
+return String(item.price_type).toLowerCase()==="fixed"
+?sum+(item.price*item.quantity):sum;
+},0);
+const textMessage=[
+"C.W.B WEBSITE - ORDER REQUEST",
+"Customer: "+name,
+"Phone: "+phone,
+"Email: "+(email||"Not provided"),
+"",
+"Products:",
+...lines,
+"",
+"Fixed-price subtotal: "+formatPrice(total),
+"Additional message: "+(message||"None"),
+"",
+"Please confirm availability and final prices. This is an order request, not a payment."
+].join("\n");
+
+const whatsappUrl="https://wa.me/25767481564?text="+encodeURIComponent(textMessage);
+const opened=window.open(whatsappUrl,"_blank","noopener,noreferrer");
+if(opened===null){
+status.textContent="Allow pop-ups or open WhatsApp using the contact link.";
+}else{
+status.textContent=tr("orderSent");
+}
+});
+
+/* START */
+loadPhotos();
+loadVideos();
+loadProducts();
+renderCart();
 </script>
 
 </body>
