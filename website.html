@@ -474,7 +474,9 @@ quantity:"Idadi"
 }
 };
 
-let currentLanguage="en";
+ let cart = [];
+let products = [];
+let currentLanguage = "en";
 const languageSelect=document.getElementById("languageSelect");
 
 function tr(key){
@@ -626,8 +628,7 @@ Expected public table: cwb_public_products
 Columns: id, name, description, image_url, price, price_type, is_active
 price_type values: fixed, on_request, indicative
 */
-let cart=[];
-let products=[];
+
 
 function formatPrice(value){
 const amount=Number(value);
@@ -640,78 +641,223 @@ if(type==="fixed") return tr("fixed")+": "+formatPrice(product.price);
 if(type==="indicative") return tr("indicative")+": "+formatPrice(product.price);
 return tr("priceOnRequest");
 }
+
 async function loadProducts(){
-const container=document.getElementById("shopProducts");
-if(!db){setStatus("shopStatus","Supabase connection is unavailable.");return;}
-try{
-const {data,error}=await db.from("cwb_public_products")
-.select("id,name,description,image_url,price,price_type,is_active")
-.eq("is_active",true).order("name",{ascending:true});
-if(error) throw error;
-products=data||[];
-container.innerHTML="";
-if(!products.length){setStatus("shopStatus",tr("noProducts"));return;}
-setStatus("shopStatus","");
-products.forEach(product=>{
-const card=document.createElement("article");card.className="product-card";
-const imageUrl=safeHttpUrl(product.image_url||"");
-if(imageUrl){
-const img=document.createElement("img");
-img.src=imageUrl;img.alt=product.name||"C.W.B product";img.loading="lazy";
-card.append(img);
+  const container = document.getElementById("shopProducts");
+
+  if(!db){
+    setStatus("shopStatus","Supabase connection is unavailable.");
+    return;
+  }
+
+  try{
+    const {data,error} = await db
+      .from("cwb_public_products")
+      .select(`
+        id,
+        name,
+        description,
+        category,
+        unit,
+        brand,
+        retail_price_bif,
+        wholesale_price_bif,
+        minimum_wholesale_quantity,
+        capacity_litre,
+        capacity_kg
+      `)
+      .order("name",{ascending:true});
+
+    if(error) throw error;
+
+    products = data || [];
+    container.innerHTML = "";
+
+    if(!products.length){
+      setStatus("shopStatus",tr("noProducts"));
+      return;
+    }
+
+    setStatus("shopStatus","");
+
+    products.forEach(product=>{
+      const card = document.createElement("article");
+      card.className = "product-card";
+
+      const info = document.createElement("div");
+      info.className = "product-info";
+
+      const title = document.createElement("h3");
+      title.textContent = product.name || "C.W.B Product";
+
+      const desc = document.createElement("p");
+      desc.textContent = product.description || "";
+
+      const details = document.createElement("p");
+      details.textContent =
+        (product.brand || "") +
+        (product.category ? " | " + product.category : "") +
+        (product.unit ? " | " + product.unit : "") +
+        (product.capacity_litre ? " | " + product.capacity_litre + " L" : "") +
+        (product.capacity_kg ? " | " + product.capacity_kg + " kg" : "");
+
+      const price = document.createElement("p");
+      price.className = "shop-price";
+
+      const retail = Number(product.retail_price_bif) || 0;
+      const wholesale = Number(product.wholesale_price_bif) || 0;
+
+      if(retail > 0 && wholesale > 0){
+        price.textContent =
+          "Retail: " + formatPrice(retail) +
+          " | Wholesale: " + formatPrice(wholesale);
+      }else if(retail > 0){
+        price.textContent = "Retail: " + formatPrice(retail);
+      }else if(wholesale > 0){
+        price.textContent = "Wholesale: " + formatPrice(wholesale);
+      }else{
+        price.textContent = "Price on request";
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "shop-actions";
+
+      const qty = document.createElement("input");
+      qty.type = "number";
+      qty.min = "1";
+      qty.max = "99";
+      qty.value = "1";
+      qty.setAttribute("aria-label",tr("quantity"));
+
+      const add = document.createElement("button");
+      add.type = "button";
+      add.textContent = tr("addCart");
+
+      add.addEventListener("click",()=>{
+        addToCart(product.id,qty.value);
+      });
+
+      actions.append(qty,add);
+      info.append(title,desc,details,price,actions);
+      card.append(info);
+      container.append(card);
+    });
+
+  }catch(error){
+    setStatus("shopStatus",showSupabaseError(tr("productError"),error));
+  }
 }
-const info=document.createElement("div");info.className="product-info";
-const title=document.createElement("h3");title.textContent=product.name||"";
-const desc=document.createElement("p");desc.textContent=product.description||"";
-const price=document.createElement("p");price.className="shop-price";price.textContent=getProductPriceLabel(product);
-const actions=document.createElement("div");actions.className="shop-actions";
-const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max="99";qty.value="1";qty.setAttribute("aria-label",tr("quantity"));
-const add=document.createElement("button");add.type="button";add.textContent=tr("addCart");
-add.addEventListener("click",()=>addToCart(product.id,qty.value));
-actions.append(qty,add);info.append(title,desc,price,actions);card.append(info);container.append(card);
-});
-}catch(error){
-setStatus("shopStatus",showSupabaseError(tr("productError"),error));
+
+function addToCart(productId, quantity){
+  const product = products.find(
+    p => String(p.id) === String(productId)
+  );
+
+  const qty = Math.max(1, Math.min(99, parseInt(quantity, 10) || 1));
+
+  if(!product) return;
+
+  const retailPrice = Number(product.retail_price_bif) || 0;
+  const wholesalePrice = Number(product.wholesale_price_bif) || 0;
+  const minimum = Number(product.minimum_wholesale_quantity) || Infinity;
+
+  const existing = cart.find(
+    item => String(item.id) === String(productId)
+  );
+
+  const totalQty = Math.min(99, (existing ? existing.quantity : 0) + qty);
+  const useWholesale = totalQty >= minimum && wholesalePrice > 0;
+
+  const price = useWholesale ? wholesalePrice : retailPrice;
+
+  if(price <= 0){
+    alert("Price not available for this product. Please contact C.W.B.");
+    return;
+  }
+
+  if(existing){
+    existing.quantity = totalQty;
+    existing.price = price;
+    existing.price_type = useWholesale ? "wholesale" : "retail";
+  }else{
+    cart.push({
+      id: product.id,
+      name: product.name,
+      price: price,
+      price_type: useWholesale ? "wholesale" : "retail",
+      quantity: qty
+    });
+  }
+
+  renderCart();
 }
-}
-function addToCart(productId,quantity){
-const product=products.find(p=>String(p.id)===String(productId));
-const qty=Math.max(1,Math.min(99,parseInt(quantity,10)||1));
-if(!product)return;
-const existing=cart.find(item=>String(item.id)===String(productId));
-if(existing) existing.quantity=Math.min(99,existing.quantity+qty);
-else cart.push({id:product.id,name:product.name,price:Number(product.price)||0,price_type:product.price_type||"on_request",quantity:qty});
-renderCart();
-}
-function removeFromCart(productId){
-cart=cart.filter(item=>String(item.id)!==String(productId));
-renderCart();
-}
+
+
 function renderCart(){
-const container=document.getElementById("cartItems");
-const totalEl=document.getElementById("cartTotal");
-if(!container||!totalEl)return;
-container.innerHTML="";
-if(!cart.length){
-const empty=document.createElement("p");empty.className="empty";empty.textContent=tr("cartEmpty");
-container.append(empty);totalEl.textContent="";return;
+  const container = document.getElementById("cartItems");
+  const totalEl = document.getElementById("cartTotal");
+
+  if(!container || !totalEl) return;
+
+  container.innerHTML = "";
+
+  if(!cart.length){
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = tr("cartEmpty");
+    container.append(empty);
+    totalEl.textContent = "";
+    return;
+  }
+
+  let total = 0;
+  let hasRequestPrice = false;
+
+  cart.forEach(item=>{
+    const row = document.createElement("div");
+    row.className = "cart-row";
+
+    const text = document.createElement("span");
+    text.textContent = item.name + " × " + item.quantity;
+
+    const priceValue = Number(item.price) || 0;
+    const priceType = String(item.price_type || "").toLowerCase();
+
+    const isFixed =
+      ["fixed","retail","wholesale"].includes(priceType) &&
+      priceValue > 0;
+
+    if(isFixed){
+      total += priceValue * item.quantity;
+    }else{
+      hasRequestPrice = true;
+    }
+
+    const price = document.createElement("strong");
+
+    price.textContent = isFixed
+      ? formatPrice(priceValue * item.quantity)
+      : tr("priceOnRequest");
+
+    const remove = document.createElement("button");
+    remove.className = "cart-remove";
+    remove.type = "button";
+    remove.textContent = tr("remove");
+
+    remove.addEventListener("click",()=>{
+      removeFromCart(item.id);
+    });
+
+    row.append(text,price,remove);
+    container.append(row);
+  });
+
+  totalEl.textContent =
+    (hasRequestPrice ? "Total partiel: " : "Total: ") +
+    formatPrice(total) +
+    (hasRequestPrice ? " — prix à confirmer" : "");
 }
-let total=0;
-cart.forEach(item=>{
-const row=document.createElement("div");row.className="cart-row";
-const text=document.createElement("span");
-text.textContent=item.name+" × "+item.quantity;
-const isFixed=String(item.price_type).toLowerCase()==="fixed";
-if(isFixed) total+=item.price*item.quantity;
-const price=document.createElement("strong");
-price.textContent=isFixed?formatPrice(item.price*item.quantity):tr("priceOnRequest");
-const remove=document.createElement("button");remove.className="cart-remove";remove.type="button";
-remove.textContent=tr("remove");remove.addEventListener("click",()=>removeFromCart(item.id));
-row.append(text,price,remove);container.append(row);
-});
-const hasRequestPrice=cart.some(item=>String(item.price_type).toLowerCase()!=="fixed");
-totalEl.textContent=(hasRequestPrice?"Total partiel: ":"Total: ")+formatPrice(total)+(hasRequestPrice?" — prix à confirmer":"");
-}
+
 
 
 /* ORDER REQUEST: SUPABASE + WHATSAPP
@@ -751,7 +897,9 @@ document.getElementById("orderForm").addEventListener("submit", async event => {
 
     try {
         const items = cart.map(item => {
-            const fixed = String(item.price_type).toLowerCase() === "fixed";
+            const fixed = ["fixed","retail","wholesale"].includes(
+    String(item.price_type || "").toLowerCase()
+);
             const unitPrice = Number(item.price) || 0;
 
             return {
@@ -765,10 +913,9 @@ document.getElementById("orderForm").addEventListener("submit", async event => {
         });
 
         const total = cart.reduce((sum, item) => {
-            return String(item.price_type).toLowerCase() === "fixed"
-                ? sum + (Number(item.price) || 0) * item.quantity
-                : sum;
-        }, 0);
+            return ["fixed","retail","wholesale"].includes(
+    String(item.price_type || "").toLowerCase()
+) ? sum + (Number(item.price) || 0) * item.quantity : sum;
 
         const { data, error } = await db.rpc(
             "cwb_submit_website_order",
@@ -789,7 +936,9 @@ document.getElementById("orderForm").addEventListener("submit", async event => {
         }
 
         const lines = cart.map(item => {
-            const fixed = String(item.price_type).toLowerCase() === "fixed";
+            const fixed = ["fixed","retail","wholesale"].includes(
+    String(item.price_type || "").toLowerCase()
+);
             const price = fixed
                 ? formatPrice(item.price * item.quantity)
                 : tr("priceOnRequest");
