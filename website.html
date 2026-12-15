@@ -896,38 +896,32 @@ document.getElementById("orderForm").addEventListener("submit", async event => {
     let whatsappWindow = null;
 
     try {
-        const items = cart.map(item => {
-            const fixed = ["fixed","retail","wholesale"].includes(
-    String(item.price_type || "").toLowerCase()
-);
-            const unitPrice = Number(item.price) || 0;
+        
+const items = cart.map(item => {
+    const fixed = ["fixed","retail","wholesale"].includes(
+        String(item.price_type || "").toLowerCase()
+    );
 
-            return {
-                product_id: item.id,
-                product_name: item.name,
-                quantity: item.quantity,
-                price_type: item.price_type || "on_request",
-                unit_price: fixed ? unitPrice : null,
-                line_total: fixed ? unitPrice * item.quantity : null
-            };
-        });
+    const unitPrice = Number(item.price) || 0;
 
-        const total = cart.reduce((sum, item) => {
-            return ["fixed","retail","wholesale"].includes(
-    String(item.price_type || "").toLowerCase()
-) ? sum + (Number(item.price) || 0) * item.quantity : sum;
+    return {
+        product_id: item.id,
+        product_name: item.name,
+        quantity: item.quantity,
+        price_type: item.price_type || "on_request",
+        unit_price: fixed ? unitPrice : null,
+        line_total: fixed ? unitPrice * item.quantity : null
+    };
+});
 
-        const { data, error } = await db.rpc(
-            "cwb_submit_website_order",
-            {
-                p_customer_name: name,
-                p_customer_phone: phone,
-                p_customer_email: email || null,
-                p_customer_message: message || null,
-                p_items: items,
-                p_total_amount: total
-            }
-        );
+const total = cart.reduce((sum, item) => {
+    return ["fixed","retail","wholesale"].includes(
+        String(item.price_type || "").toLowerCase()
+    )
+        ? sum + (Number(item.price) || 0) * item.quantity
+        : sum;
+}, 0);
+
 
         if (error) throw error;
 
