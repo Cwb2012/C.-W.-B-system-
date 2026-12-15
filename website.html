@@ -606,7 +606,7 @@ const videoId=getYoutubeId(video.youtube_url);
 if(!videoId) return;
 const card=document.createElement("article");card.className="media-card";
 const frame=document.createElement("iframe");
-frame.className="video-frame";
+frame.className=is "video-frame";
 frame.src="https://www.youtube-nocookie.com/embed/"+videoId;
 frame.title=video.title||"C.W.B video";
 frame.loading="lazy";
