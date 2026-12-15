@@ -567,6 +567,13 @@ function showModule(id) {
     if (key === 'reports') loadSales();
     if (key === 'website') loadWebsite();
     if (key === 'social') loadSocial();
+  if (key === 'media') {
+    if (typeof window.cwbLoadMedia === 'function') {
+        window.cwbLoadMedia();
+    } else {
+        console.error('C.W.B Media module is not initialized.');
+    }
+}
     if (key === 'scanpay') updatePaymentMethod();
 
     window.scrollTo({
@@ -2593,6 +2600,225 @@ async function openSocial(key){
     msg('socialMessage','Unable to open social link.',true);
   }
 }
+ 
+  (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+
+    const viewer = document.getElementById("mediaGalleryViewer");
+    const manager = document.getElementById("mediaManagerList");
+
+    if (!client) {
+        if (viewer) viewer.textContent = "Supabase connection unavailable.";
+        return;
+    }
+
+    if (viewer) viewer.textContent = "Loading media...";
+
+    try {
+        const [photosResult, videosResult] = await Promise.all([
+            client.from("gallery_items").select("*").order("created_at", { ascending: false }),
+            client.from("cwb_youtube_videos").select("*").eq("is_active", true).order("created_at", { ascending: false })
+        ]);
+
+        if (photosResult.error) throw photosResult.error;
+        if (videosResult.error) throw videosResult.error;
+
+        if (viewer) {
+            viewer.innerHTML = "";
+
+            const photos = photosResult.data || [];
+            const videos = videosResult.data || [];
+
+            photos.forEach(photo => {
+                const url = photo.media_url || photo.file_url;
+                if (!url) return;
+
+                const item = document.createElement("div");
+                const image = document.createElement("img");
+                image.src = url;
+                image.alt = photo.title || "C.W.B Photo";
+                image.style.maxWidth = "100%";
+
+                const title = document.createElement("p");
+                title.textContent = photo.title || "C.W.B Photo";
+
+                item.append(image, title);
+                viewer.appendChild(item);
+            });
+
+            videos.forEach(video => {
+                const item = document.createElement("div");
+                const title = document.createElement("p");
+                title.textContent = video.title || "C.W.B Video";
+
+                const link = document.createElement("a");
+                link.href = video.youtube_url;
+                link.textContent = "Watch video";
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+
+                item.append(title, link);
+                viewer.appendChild(item);
+            });
+
+            if (!photos.length && !videos.length) {
+                viewer.textContent = "No photos or videos published yet.";
+            }
+        }
+
+        if (manager) {
+            manager.textContent = "Media manager will be loaded here.";
+          window.cwbInitMediaManager();
+        }
+
+    } catch (error) {
+        console.error("C.W.B Media loading error:", error);
+        if (viewer) viewer.textContent = "Unable to load media.";
+    }
+};
+/* ===== END C.W.B MEDIA GALLERY LOADER ===== */
+
+/* ===== C.W.B MEDIA MANAGER ACCESS ===== */
+window.cwbInitMediaManager = function () {
+    const controls = document.getElementById("mediaManagerControls");
+    const list = document.getElementById("mediaManagerList");
+    const roleId = Number(window.cwbCurrentRoleId);
+
+    if (!controls || !list) return;
+
+    controls.innerHTML = "";
+    list.textContent = "";
+
+    if (roleId !== 1 && roleId !== 7) {
+        controls.textContent = "View-only access.";
+        return;
+    }
+
+    const photoButton = document.createElement("button");
+    photoButton.type = "button";
+    photoButton.textContent = "Add Photo";
+    photoButton.onclick = function () {
+        window.cwbAddMediaPhoto();
+    };
+
+    const videoButton = document.createElement("button");
+    videoButton.type = "button";
+    videoButton.textContent = "Add Video";
+    videoButton.onclick = function () {
+        window.cwbAddMediaVideo();
+    };
+
+    controls.append(photoButton, videoButton);
+    list.textContent = "Media manager ready.";
+};
+/* ===== END C.W.B MEDIA MANAGER ACCESS ===== */
+
+/* ===== C.W.B ADD PHOTO AND VIDEO ===== */
+
+window.cwbAddMediaPhoto = async function () {
+    const client = window.cwbSupabaseClient ||
+        (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+
+    if (!client) return alert("Supabase connection unavailable.");
+
+    if (![1, 7].includes(Number(window.cwbCurrentRoleId))) {
+        return alert("You are not authorized to add photos.");
+    }
+
+    const title = prompt("Enter photo title:");
+    if (title === null || !title.trim()) return;
+
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+
+    input.onchange = async function () {
+        const file = input.files[0];
+        if (!file) return;
+
+        try {
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+            const path = "photos/" + Date.now() + "_" + safeName;
+
+            const { error: uploadError } = await client.storage
+                .from("cwb-gallery")
+                .upload(path, file);
+
+            if (uploadError) throw uploadError;
+
+            const { data: publicData } = client.storage
+                .from("cwb-gallery")
+                .getPublicUrl(path);
+
+            const { data: userData } = await client.auth.getUser();
+
+            const { error: insertError } = await client
+                .from("gallery_items")
+                .insert({
+                    title: title.trim(),
+                    media_type: "photo",
+                    media_url: publicData.publicUrl,
+                    storage_path: path,
+                    created_by: userData.user?.id || null
+                });
+
+            if (insertError) throw insertError;
+
+            alert("Photo added successfully.");
+            await window.cwbLoadMedia();
+
+        } catch (error) {
+            console.error("Photo upload error:", error);
+            alert("Unable to add photo: " + error.message);
+        }
+    };
+
+    input.click();
+};
+
+window.cwbAddMediaVideo = async function () {
+    const client = window.cwbSupabaseClient ||
+        (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+
+    if (!client) return alert("Supabase connection unavailable.");
+
+    if (![1, 7].includes(Number(window.cwbCurrentRoleId))) {
+        return alert("You are not authorized to add videos.");
+    }
+
+    const title = prompt("Enter video title:");
+    if (title === null || !title.trim()) return;
+
+    const url = prompt("Enter YouTube video URL:");
+    if (!url) return;
+
+    if (!/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(url.trim())) {
+        return alert("Please enter a valid YouTube URL.");
+    }
+
+    try {
+        const { data: userData } = await client.auth.getUser();
+
+        const { error } = await client
+            .from("cwb_youtube_videos")
+            .insert({
+                title: title.trim(),
+                youtube_url: url.trim(),
+                is_active: true,
+                created_by: userData.user?.id || null
+            });
+
+        if (error) throw error;
+
+        alert("Video added successfully.");
+        await window.cwbLoadMedia();
+
+    } catch (error) {
+        console.error("Video save error:", error);
+        alert("Unable to add video: " + error.message);
+    }
+};
+
+/* ===== END C.W.B ADD PHOTO AND VIDEO ===== */
 
 // SCAN & PAY
 function updatePaymentMethod(){const method=document.getElementById('qr_method'),bank=document.getElementById('qr_bank_box'),label=document.getElementById('qr_account_label');if(!method||!bank||!label)return;if(method.value==='Bank'){bank.style.display='block';label.textContent='Bank Account Number'}else{bank.style.display='none';label.textContent='Payment Account / Number'}}
