@@ -713,51 +713,139 @@ const hasRequestPrice=cart.some(item=>String(item.price_type).toLowerCase()!=="f
 totalEl.textContent=(hasRequestPrice?"Total partiel: ":"Total: ")+formatPrice(total)+(hasRequestPrice?" — prix à confirmer":"");
 }
 
-/* ORDER REQUEST VIA WHATSAPP
-No payment is collected by this website.
+
+/* ORDER REQUEST: SUPABASE + WHATSAPP
+   No payment is collected by this website.
 */
-document.getElementById("orderForm").addEventListener("submit",event=>{
-event.preventDefault();
-const status=document.getElementById("orderStatus");
-if(!cart.length){status.textContent=tr("needCart");return;}
-const name=document.getElementById("customerName").value.trim();
-const phone=document.getElementById("customerPhone").value.trim();
-const email=document.getElementById("customerEmail").value.trim();
-const message=document.getElementById("customerMessage").value.trim();
-if(!name||!phone){status.textContent="Please enter your name and phone number.";return;}
+document.getElementById("orderForm").addEventListener("submit", async event => {
+    event.preventDefault();
 
-const lines=cart.map(item=>{
-const price=String(item.price_type).toLowerCase()==="fixed"
-?formatPrice(item.price*item.quantity)
-:tr("priceOnRequest")+" / "+tr("indicative");
-return "- "+item.name+" | Qty: "+item.quantity+" | "+price;
-});
-const total=cart.reduce((sum,item)=>{
-return String(item.price_type).toLowerCase()==="fixed"
-?sum+(item.price*item.quantity):sum;
-},0);
-const textMessage=[
-"C.W.B WEBSITE - ORDER REQUEST",
-"Customer: "+name,
-"Phone: "+phone,
-"Email: "+(email||"Not provided"),
-"",
-"Products:",
-...lines,
-"",
-"Fixed-price subtotal: "+formatPrice(total),
-"Additional message: "+(message||"None"),
-"",
-"Please confirm availability and final prices. This is an order request, not a payment."
-].join("\n");
+    const form = event.currentTarget;
+    const status = document.getElementById("orderStatus");
+    const submitButton = form.querySelector('button[type="submit"]');
 
-const whatsappUrl="https://wa.me/25767481564?text="+encodeURIComponent(textMessage);
-const opened=window.open(whatsappUrl,"_blank","noopener,noreferrer");
-if(opened===null){
-status.textContent="Allow pop-ups or open WhatsApp using the contact link.";
-}else{
-status.textContent=tr("orderSent");
-}
+    if (!cart.length) {
+        status.textContent = tr("needCart");
+        return;
+    }
+
+    const name = document.getElementById("customerName").value.trim();
+    const phone = document.getElementById("customerPhone").value.trim();
+    const email = document.getElementById("customerEmail").value.trim();
+    const message = document.getElementById("customerMessage").value.trim();
+
+    if (!name || !phone) {
+        status.textContent = "Please enter your name and phone number.";
+        return;
+    }
+
+    if (!db) {
+        status.textContent = "Supabase connection is unavailable.";
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending...";
+
+    let whatsappWindow = null;
+
+    try {
+        const items = cart.map(item => {
+            const fixed = String(item.price_type).toLowerCase() === "fixed";
+            const unitPrice = Number(item.price) || 0;
+
+            return {
+                product_id: item.id,
+                product_name: item.name,
+                quantity: item.quantity,
+                price_type: item.price_type || "on_request",
+                unit_price: fixed ? unitPrice : null,
+                line_total: fixed ? unitPrice * item.quantity : null
+            };
+        });
+
+        const total = cart.reduce((sum, item) => {
+            return String(item.price_type).toLowerCase() === "fixed"
+                ? sum + (Number(item.price) || 0) * item.quantity
+                : sum;
+        }, 0);
+
+        const { data, error } = await db.rpc(
+            "cwb_submit_website_order",
+            {
+                p_customer_name: name,
+                p_customer_phone: phone,
+                p_customer_email: email || null,
+                p_customer_message: message || null,
+                p_items: items,
+                p_total_amount: total
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data || !data.success || !data.order_number) {
+            throw new Error("The order was not confirmed by the server.");
+        }
+
+        const lines = cart.map(item => {
+            const fixed = String(item.price_type).toLowerCase() === "fixed";
+            const price = fixed
+                ? formatPrice(item.price * item.quantity)
+                : tr("priceOnRequest");
+
+            return "- " + item.name +
+                " | Qty: " + item.quantity +
+                " | " + price;
+        });
+
+        const textMessage = [
+            "C.W.B WEBSITE - ORDER REQUEST",
+            "Order number: " + data.order_number,
+            "Customer: " + name,
+            "Phone: " + phone,
+            "Email: " + (email || "Not provided"),
+            "",
+            "Products:",
+            ...lines,
+            "",
+            "Fixed-price subtotal: " + formatPrice(total),
+            "Additional message: " + (message || "None"),
+            "",
+            "Please confirm availability and final prices.",
+            "This is an order request, not a payment."
+        ].join("\n");
+
+        const whatsappUrl =
+            "https://wa.me/25767481564?text=" +
+            encodeURIComponent(textMessage);
+
+        status.textContent =
+            "Order " + data.order_number +
+            " saved successfully. Please send it to C.W.B on WhatsApp.";
+
+        const whatsappLink = document.createElement("a");
+        whatsappLink.href = whatsappUrl;
+        whatsappLink.target = "_blank";
+        whatsappLink.rel = "noopener noreferrer";
+        whatsappLink.className = "btn";
+        whatsappLink.textContent = "Send order on WhatsApp";
+        status.appendChild(document.createElement("br"));
+        status.appendChild(whatsappLink);
+
+        cart = [];
+        renderCart();
+        form.reset();
+
+    } catch (error) {
+        console.error("Website order error:", error);
+        status.textContent =
+            "Unable to save your order: " +
+            (error.message || "Please try again.");
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = tr("sendOrder");
+    }
 });
 
 /* START */
