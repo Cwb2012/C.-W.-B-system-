@@ -2802,18 +2802,10 @@ window.cwbLoadMedia = async function () {
 window.cwbInitMediaManager = async function () {
     const controls = document.getElementById("mediaManagerControls");
     const list = document.getElementById("mediaManagerList");
-    const roleId = Number(window.cwbCurrentRoleId);
-
-    console.log("CWB role:", window.cwbCurrentRoleId);
-    if (!controls || !list) return;
+      if (!controls || !list) return;
 
     controls.innerHTML = "";
     list.textContent = "";
-
-    if (roleId !== 1 && roleId !== 7) {
-        controls.textContent = "View-only access.";
-        return;
-    }
 
     const client = window.cwbSupabaseClient ||
         (typeof supabaseClient !== "undefined" ? supabaseClient : null);
@@ -2823,7 +2815,37 @@ window.cwbInitMediaManager = async function () {
         return;
     }
 
-    const photoButton = document.createElement("button");
+    try {
+        const { data: authData, error: authError } =
+            await client.auth.getUser();
+
+        const user = authData?.user;
+
+        if (authError || !user) {
+            controls.textContent = "Unable to verify user access.";
+            return;
+        }
+
+        const { data: profile, error: profileError } = await client
+            .from("cwb_profiles")
+            .select("role_id, active")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        const roleId = Number(profile?.role_id);
+
+        if (profile?.active !== true || ![1, 7].includes(roleId)) {
+            controls.textContent = "View-only access.";
+            return;
+        }
+
+    } catch (error) {
+        console.error("Media Manager access error:", error);
+        list.textContent = "Unable to verify access: " + error.message;
+        return;
+    }
     photoButton.textContent = "Add Photo";
     photoButton.onclick = () => window.cwbAddMediaPhoto();
 
