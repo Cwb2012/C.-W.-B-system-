@@ -3481,6 +3481,7 @@ bar.innerHTML =
     ' <button id="cwbLogout">Logout</button>';
 
 document.body.appendChild(bar);
+  console.log("CWB USER BAR CREATED:", bar.outerHTML);
 
 document.getElementById("cwbLogout").onclick = async () => {
     await supabaseClient.auth.signOut();
