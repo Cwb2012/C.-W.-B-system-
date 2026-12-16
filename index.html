@@ -2853,6 +2853,7 @@ window.cwbInitMediaManager = async function () {
 /* ===== C.W.B ADD PHOTO AND VIDEO ===== */
 
 
+
 window.cwbAddMediaPhoto = function () {
     const client = window.cwbSupabaseClient ||
         (typeof supabaseClient !== "undefined" ? supabaseClient : null);
@@ -2866,43 +2867,65 @@ window.cwbAddMediaPhoto = function () {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "image/*";
+    input.multiple = true;
 
     input.onchange = async function () {
-        const file = input.files[0];
-        if (!file) return;
-
-        const title = prompt("Enter photo title:");
-        if (title === null || !title.trim()) return;
+        const files = Array.from(input.files || []);
+        if (!files.length) return;
 
         try {
-            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-            const path = "photos/" + Date.now() + "_" + safeName;
+            for (const file of files) {
+                const title = prompt("Photo title for: " + file.name);
+                if (title === null || !title.trim()) continue;
 
-            const { error: uploadError } = await client.storage
-                .from("cwb-gallery")
-                .upload(path, file);
+                const description = prompt("Enter the photo comment:");
+                if (description === null) continue;
 
-            if (uploadError) throw uploadError;
+                const itemType = prompt(
+                    "Type: product, garage, or presentation",
+                    "product"
+                );
 
-            const { data: publicData } = client.storage
-                .from("cwb-gallery")
-                .getPublicUrl(path);
+                if (itemType === null) continue;
 
-            const { data: userData } = await client.auth.getUser();
+                const category = itemType.trim().toLowerCase();
 
-            const { error: insertError } = await client
-                .from("gallery_items")
-                .insert({
-                    title: title.trim(),
-                    media_type: "photo",
-                    media_url: publicData.publicUrl,
-                    storage_path: path,
-                    created_by: userData.user?.id || null
-                });
+                if (!["product", "garage", "presentation"].includes(category)) {
+                    alert("Invalid type. This photo was skipped.");
+                    continue;
+                }
 
-            if (insertError) throw insertError;
+                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+                const path = "photos/" + Date.now() + "_" + safeName;
 
-            alert("Photo added successfully.");
+                const { error: uploadError } = await client.storage
+                    .from("cwb-gallery")
+                    .upload(path, file);
+
+                if (uploadError) throw uploadError;
+
+                const { data: publicData } = client.storage
+                    .from("cwb-gallery")
+                    .getPublicUrl(path);
+
+                const { data: userData } = await client.auth.getUser();
+
+                const { error: insertError } = await client
+                    .from("gallery_items")
+                    .insert({
+                        title: title.trim(),
+                        description: description.trim(),
+                        item_type: category,
+                        media_type: "photo",
+                        media_url: publicData.publicUrl,
+                        storage_path: path,
+                        created_by: userData.user?.id || null
+                    });
+
+                if (insertError) throw insertError;
+            }
+
+            alert("Photo upload process completed.");
             await window.cwbLoadMedia();
 
         } catch (error) {
@@ -2913,6 +2936,8 @@ window.cwbAddMediaPhoto = function () {
 
     input.click();
 };
+
+            
 
 
 window.cwbAddMediaVideo = async function () {
