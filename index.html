@@ -2875,6 +2875,7 @@ window.cwbAddMediaPhoto = function () {
         let savedCount = 0;
         try {
             for (const file of files) {
+              alert("Processing photo: " + file.name);
                 const title = prompt("Photo title for: " + file.name);
                 if (title === null || !title.trim()) continue;
 
