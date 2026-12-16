@@ -2611,82 +2611,142 @@ async function openSocial(key){
   }
 }
  
-  window.cwbLoadMedia = async function () {
-    const client = window.cwbSupabaseClient ||
-        (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+window.cwbInitMediaManager = async function () {
+    const controls = document.getElementById("mediaManagerControls");
+    const list = document.getElementById("mediaManagerList");
+    const roleId = Number(window.cwbCurrentRoleId);
 
-    const viewer = document.getElementById("mediaGalleryViewer");
-    const manager = document.getElementById("mediaManagerList");
+    if (!controls || !list) return;
 
-    if (!client) {
-        if (viewer) viewer.textContent = "Supabase connection unavailable.";
+    controls.innerHTML = "";
+    list.textContent = "";
+
+    if (roleId !== 1 && roleId !== 7) {
+        controls.textContent = "View-only access.";
         return;
     }
 
-    if (viewer) viewer.textContent = "Loading media...";
+    const client = window.cwbSupabaseClient ||
+        (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+
+    if (!client) {
+        list.textContent = "Supabase connection unavailable.";
+        return;
+    }
+
+    const photoButton = document.createElement("button");
+    photoButton.textContent = "Add Photo";
+    photoButton.onclick = () => window.cwbAddMediaPhoto();
+
+    const videoButton = document.createElement("button");
+    videoButton.textContent = "Add Video";
+    videoButton.onclick = () => window.cwbAddMediaVideo();
+
+    controls.append(photoButton, videoButton);
+
+    list.textContent = "Loading media manager...";
 
     try {
-        const [photosResult, videosResult] = await Promise.all([
-            client.from("gallery_items").select("*").order("created_at", { ascending: false }),
-            client.from("cwb_youtube_videos").select("*").eq("is_active", true).order("created_at", { ascending: false })
+        const [photos, videos] = await Promise.all([
+            client.from("gallery_items")
+                .select("id,title,storage_path")
+                .order("created_at", { ascending: false }),
+
+            client.from("cwb_youtube_videos")
+                .select("id,title")
+                .eq("is_active", true)
+                .order("created_at", { ascending: false })
         ]);
 
-        if (photosResult.error) throw photosResult.error;
-        if (videosResult.error) throw videosResult.error;
+        if (photos.error) throw photos.error;
+        if (videos.error) throw videos.error;
 
-        if (viewer) {
-            viewer.innerHTML = "";
+        list.innerHTML = "";
 
-            const photos = photosResult.data || [];
-            const videos = videosResult.data || [];
-
-            photos.forEach(photo => {
-                const url = photo.media_url || photo.file_url;
-                if (!url) return;
-
-                const item = document.createElement("div");
-                const image = document.createElement("img");
-                image.src = url;
-                image.alt = photo.title || "C.W.B Photo";
-                image.style.maxWidth = "100%";
-
-                const title = document.createElement("p");
-                title.textContent = photo.title || "C.W.B Photo";
-
-                item.append(image, title);
-                viewer.appendChild(item);
-            });
-
-            videos.forEach(video => {
-                const item = document.createElement("div");
-                const title = document.createElement("p");
-                title.textContent = video.title || "C.W.B Video";
-
-                const link = document.createElement("a");
-                link.href = video.youtube_url;
-                link.textContent = "Watch video";
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-
-                item.append(title, link);
-                viewer.appendChild(item);
-            });
-
-            if (!photos.length && !videos.length) {
-                viewer.textContent = "No photos or videos published yet.";
-            }
+        function addDeleteButton(label, callback) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = label;
+            button.onclick = callback;
+            return button;
         }
 
-        if (manager) {
-            manager.textContent = "Media manager will be loaded here.";
-          window.cwbInitMediaManager();
+        (photos.data || []).forEach(photo => {
+            const row = document.createElement("div");
+            const title = document.createElement("span");
+            title.textContent = "Photo: " + (photo.title || "Sans titre") + " ";
+
+            const del = addDeleteButton("Delete Photo", async () => {
+                if (!confirm("Supprimer cette photo définitivement ?")) return;
+
+                try {
+                    if (photo.storage_path) {
+                        const { error } = await client.storage
+                            .from("cwb-gallery")
+                            .remove([photo.storage_path]);
+
+                        if (error) throw error;
+                    }
+
+                    const { error } = await client
+                        .from("gallery_items")
+                        .delete()
+                        .eq("id", photo.id);
+
+                    if (error) throw error;
+
+                    alert("Photo deleted successfully.");
+                    await window.cwbLoadMedia();
+
+                } catch (error) {
+                    alert("Photo deletion failed: " + error.message);
+                }
+            });
+
+            row.append(title, del);
+            list.appendChild(row);
+        });
+
+        (videos.data || []).forEach(video => {
+            const row = document.createElement("div");
+            const title = document.createElement("span");
+            title.textContent = "Video: " + (video.title || "Sans titre") + " ";
+
+            const del = addDeleteButton("Delete Video", async () => {
+                if (!confirm("Supprimer cette vidéo définitivement ?")) return;
+
+                try {
+                    const { error } = await client
+                        .from("cwb_youtube_videos")
+                        .delete()
+                        .eq("id", video.id);
+
+                    if (error) throw error;
+
+                    alert("Video deleted successfully.");
+                    await window.cwbLoadMedia();
+
+                } catch (error) {
+                    alert("Video deletion failed: " + error.message);
+                }
+            });
+
+            row.append(title, del);
+            list.appendChild(row);
+        });
+
+        if (!(photos.data || []).length && !(videos.data || []).length) {
+            list.textContent = "No media available.";
         }
 
     } catch (error) {
-        console.error("C.W.B Media loading error:", error);
-        if (viewer) viewer.textContent = "Unable to load media.";
+        console.error("Media manager error:", error);
+        list.textContent = "Unable to load media: " + error.message;
     }
 };
+
+  
+            
 /* ===== END C.W.B MEDIA GALLERY LOADER ===== */
 
 /* ===== C.W.B MEDIA MANAGER ACCESS ===== */
