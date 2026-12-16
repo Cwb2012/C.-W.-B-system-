@@ -3471,21 +3471,24 @@ currentUser=user;
 window.cwbCurrentRoleId=Number(profile.role_id);
   if ([1, 2].includes(Number(profile.role_id))) {
     allowed.add("websiteorders");
-const bar=document.createElement("div");
-bar.id="cwbUserBar";
-bar.innerHTML=
-"👤 "+(profile.full_name||user.email)+
-" • "+roleName+
-' <button id="cwbLogout">Logout</button>';
+}
+
+const bar = document.createElement("div");
+bar.id = "cwbUserBar";
+bar.innerHTML =
+    "👤 " + (profile.full_name || user.email) +
+    " • " + roleName +
+    ' <button id="cwbLogout">Logout</button>';
+
 document.body.appendChild(bar);
 
-document.getElementById("cwbLogout").onclick=async()=>{
-await supabaseClient.auth.signOut();
-location.reload();
+document.getElementById("cwbLogout").onclick = async () => {
+    await supabaseClient.auth.signOut();
+    location.reload();
 };
-screen.style.display="none";
-applyAccess();
 
+screen.style.display = "none";
+applyAccess();
 // Load current sales from Supabase after secure login
 if(
   allowed.has("sales") ||
@@ -3519,8 +3522,6 @@ return;
 return originalShowModule.apply(this,arguments);
 };
 }
-}
-
 document.getElementById("cwbLogin").onclick=async()=>{
 const button=document.getElementById("cwbLogin");
 const email=document.getElementById("cwbEmail").value.trim();
