@@ -2841,12 +2841,13 @@ window.cwbInitMediaManager = async function () {
             return;
         }
 
-    } catch (error) {
+            } catch (error) {
         console.error("Media Manager access error:", error);
         list.textContent = "Unable to verify access: " + error.message;
         return;
     }
-  const photoButton = document.createElement("button");
+
+    const photoButton = document.createElement("button");
     photoButton.textContent = "Add Photo";
     photoButton.onclick = () => window.cwbAddMediaPhoto();
 
@@ -2855,7 +2856,6 @@ window.cwbInitMediaManager = async function () {
     videoButton.onclick = () => window.cwbAddMediaVideo();
 
     controls.append(photoButton, videoButton);
-
     list.textContent = "Loading media manager...";
 
     try {
