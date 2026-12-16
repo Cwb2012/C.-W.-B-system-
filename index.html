@@ -623,11 +623,13 @@ function showModule(id) {
         console.error('C.W.B module not found:', targetId);
         return;
     }
-    // Hide all modules
-    document.querySelectorAll('.card[id]').forEach(el => {
+    
+// Hide all modules except dashboard header
+document.querySelectorAll('.card[id]').forEach(el => {
+    if (el.id !== 'dashboardStats') {
         el.classList.add('hidden');
-    });
-
+    }
+});
     target.classList.remove('hidden');
 
     // Load module data
