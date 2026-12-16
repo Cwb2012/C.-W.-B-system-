@@ -275,7 +275,12 @@ html{scroll-behavior:auto}
 <p data-i18n="photosIntro">Discover C.W.B products and activities.</p>
 </div>
 <div id="photoStatus" class="status" data-i18n="loadingPhotos">Loading photos...</div>
-<div id="photoGallery" class="gallery-grid"></div>
+
+<div class="photo-slider">
+    <button type="button" id="photoPrev" aria-label="Previous photo">❮</button>
+    <div id="photoGallery" class="gallery-grid"></div>
+    <button type="button" id="photoNext" aria-label="Next photo">❯</button>
+</div>
 </section>
 
 <!-- PUBLIC YOUTUBE GALLERY -->
@@ -547,51 +552,127 @@ console.error(prefix,error);
 return prefix+(error?.message?": "+error.message:"");
 }
 
+
 /* PHOTO GALLERY */
 async function loadPhotos(){
-const gallery=document.getElementById("photoGallery");
-if(!db){
-setStatus("photoStatus","Supabase connection is unavailable.");
-return;
-}
-try{
-const {data,error}=await db.from("gallery_items")
-.select("id,title,description,item_type,media_type,file_url,media_url,storage_path,created_at")
-.order("created_at",{ascending:false});
-if(error) throw error;
+    const gallery = document.getElementById("photoGallery");
+    const prevButton = document.getElementById("photoPrev");
+    const nextButton = document.getElementById("photoNext");
 
-gallery.innerHTML="";
-const photos=(data||[]).filter(item=>{
-const type=String(item.media_type||item.item_type||"photo").toLowerCase();
-return type==="photo"||type==="image"||type==="picture";
-});
-if(!photos.length){
-setStatus("photoStatus",tr("noPhotos"));
-return;
+    if (!db) {
+        setStatus("photoStatus", "Supabase connection is unavailable.");
+        return;
+    }
+
+    try {
+        const { data, error } = await db.from("gallery_items")
+            .select("id,title,description,item_type,media_type,file_url,media_url,storage_path,price_bif,created_at")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        gallery.innerHTML = "";
+
+        const photos = (data || []).filter(item => {
+            const mediaType = String(item.media_type || "photo").toLowerCase();
+            return ["photo", "image", "picture"].includes(mediaType);
+        });
+
+        if (!photos.length) {
+            setStatus("photoStatus", tr("noPhotos"));
+            return;
+        }
+
+        setStatus("photoStatus", "");
+
+        let currentPhoto = 0;
+
+        photos.forEach(item => {
+            let imageUrl = item.media_url || item.file_url || "";
+
+            if (item.storage_path) {
+                const { data: publicData } = db.storage
+                    .from(GALLERY_BUCKET)
+                    .getPublicUrl(item.storage_path);
+
+                imageUrl = publicData?.publicUrl || imageUrl;
+            }
+
+            imageUrl = safeHttpUrl(imageUrl);
+            if (!imageUrl) return;
+
+            const card = document.createElement("article");
+            card.className = "media-card";
+            card.style.display = "none";
+
+            const img = document.createElement("img");
+            img.src = imageUrl;
+            img.alt = item.title || "C.W.B photo";
+            img.loading = "lazy";
+
+            const info = document.createElement("div");
+            info.className = "media-info";
+
+            const title = document.createElement("h3");
+            title.textContent = item.title || "C.W.B";
+
+            const desc = document.createElement("p");
+            desc.textContent = item.description || "";
+
+            info.append(title, desc);
+
+            const category = String(item.item_type || "").toLowerCase();
+
+            if (category === "product" && Number(item.price_bif) > 0) {
+                const price = document.createElement("p");
+                price.className = "gallery-product-price";
+                price.textContent = "Prix de vente : " +
+                    Number(item.price_bif).toLocaleString("fr-FR") + " BIF";
+                info.appendChild(price);
+            }
+
+            card.append(img, info);
+            gallery.appendChild(card);
+        });
+
+        const cards = Array.from(gallery.children);
+
+        if (!cards.length) {
+            setStatus("photoStatus", tr("noPhotos"));
+            return;
+        }
+
+        function showPhoto(index) {
+            currentPhoto = (index + cards.length) % cards.length;
+
+            cards.forEach((card, i) => {
+                card.style.display = i === currentPhoto ? "block" : "none";
+            });
+        }
+
+        showPhoto(0);
+
+        if (prevButton) {
+            prevButton.onclick = () => showPhoto(currentPhoto - 1);
+        }
+
+        if (nextButton) {
+            nextButton.onclick = () => showPhoto(currentPhoto + 1);
+        }
+
+        if (window.cwbPhotoSliderTimer) {
+            clearInterval(window.cwbPhotoSliderTimer);
+        }
+
+        window.cwbPhotoSliderTimer = setInterval(() => {
+            showPhoto(currentPhoto + 1);
+        }, 5000);
+
+    } catch (error) {
+        setStatus("photoStatus", showSupabaseError(tr("photoError"), error));
+    }
 }
-setStatus("photoStatus","");
-photos.forEach(item=>{
-let imageUrl=item.media_url||item.file_url||"";
-if(item.storage_path){
-const {data:publicData}=db.storage.from(GALLERY_BUCKET).getPublicUrl(item.storage_path);
-imageUrl=publicData?.publicUrl||imageUrl;
-}
-imageUrl=safeHttpUrl(imageUrl);
-if(!imageUrl) return;
-const card=document.createElement("article");
-card.className="media-card";
-const img=document.createElement("img");
-img.src=imageUrl;img.alt=item.title||"C.W.B photo";img.loading="lazy";
-const info=document.createElement("div");
-info.className="media-info";
-const title=document.createElement("h3");title.textContent=item.title||"C.W.B";
-const desc=document.createElement("p");desc.textContent=item.description||"";
-info.append(title,desc);card.append(img,info);gallery.append(card);
-});
-}catch(error){
-setStatus("photoStatus",showSupabaseError(tr("photoError"),error));
-}
-}
+
 
 /* YOUTUBE VIDEO GALLERY */
 function getYoutubeId(value){
@@ -938,6 +1019,18 @@ const total = cart.reduce((sum, item) => {
         ? sum + (Number(item.price) || 0) * item.quantity
         : sum;
 }, 0);
+
+const { data, error } = await db.rpc(
+    "cwb_submit_website_order",
+    {
+        p_customer_name: name,
+        p_customer_phone: phone,
+        p_customer_email: email || null,
+        p_customer_message: message || null,
+        p_items: items,
+        p_total_amount: total
+    }
+);
 
 
         if (error) throw error;
