@@ -2872,7 +2872,7 @@ window.cwbAddMediaPhoto = function () {
     input.onchange = async function () {
         const files = Array.from(input.files || []);
         if (!files.length) return;
-
+        let savedCount = 0;
         try {
             for (const file of files) {
                 const title = prompt("Photo title for: " + file.name);
@@ -2941,9 +2941,10 @@ window.cwbAddMediaPhoto = function () {
                     });
 
                 if (insertError) throw insertError;
+              savedCount++;
             }
 
-            alert("Photo upload process completed.");
+            alert("Photo upload completed. Saved photos: " + savedCount + " / " + files.length);
             await window.cwbLoadMedia();
 
         } catch (error) {
