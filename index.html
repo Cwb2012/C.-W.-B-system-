@@ -3294,7 +3294,7 @@ const MODULES={
  website:"website",
  social:"social",
  media:"media",
- websiteOrders:"websiteOrders",
+ websiteorders:"websiteorders",
  japanimport:"japanimport",
  chinadubai:"chinadubai"
 };
@@ -3444,8 +3444,7 @@ if(Number(profile.role_id)===2){
 currentUser=user;
 window.cwbCurrentRoleId=Number(profile.role_id);
   if ([1, 2].includes(Number(profile.role_id))) {
-    allowed.add("websiteOrders");
-}
+    allowed.add("websiteorders");
 const bar=document.createElement("div");
 bar.id="cwbUserBar";
 bar.innerHTML=
