@@ -2846,6 +2846,7 @@ window.cwbInitMediaManager = async function () {
         list.textContent = "Unable to verify access: " + error.message;
         return;
     }
+  const photoButton = document.createElement("button");
     photoButton.textContent = "Add Photo";
     photoButton.onclick = () => window.cwbAddMediaPhoto();
 
