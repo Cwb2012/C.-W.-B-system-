@@ -623,13 +623,57 @@ async function loadPhotos(){
 
             const category = String(item.item_type || "").toLowerCase();
 
-            if (category === "product" && Number(item.price_bif) > 0) {
-                const price = document.createElement("p");
-                price.className = "gallery-product-price";
-                price.textContent = "Prix de vente : " +
-                    Number(item.price_bif).toLocaleString("fr-FR") + " BIF";
-                info.appendChild(price);
-            }
+            
+if (category === "product" && Number(item.price_bif) > 0) {
+    const price = document.createElement("p");
+    price.className = "gallery-product-price";
+    price.textContent = "Prix de vente : " +
+        Number(item.price_bif).toLocaleString("fr-FR") + " BIF";
+
+    const actions = document.createElement("div");
+    actions.className = "shop-actions";
+
+    const qty = document.createElement("input");
+    qty.type = "number";
+    qty.min = "1";
+    qty.max = "99";
+    qty.value = "1";
+    qty.setAttribute("aria-label", "Quantité");
+
+    const buy = document.createElement("button");
+    buy.type = "button";
+    buy.textContent = "Acheter";
+
+    buy.addEventListener("click", () => {
+        const quantity = Math.max(1, Math.min(99,
+            parseInt(qty.value, 10) || 1
+        ));
+
+        const existing = cart.find(
+            entry => entry.gallery_item_id === item.id
+        );
+
+        if (existing) {
+            existing.quantity = Math.min(99, existing.quantity + quantity);
+        } else {
+            cart.push({
+                id: "gallery-" + item.id,
+                gallery_item_id: item.id,
+                name: item.title || "C.W.B Product",
+                price: Number(item.price_bif),
+                price_type: "fixed",
+                quantity: quantity
+            });
+        }
+
+        renderCart();
+        buy.textContent = "Ajouté ✓";
+    });
+
+    actions.append(qty, buy);
+    info.append(price, actions);
+}
+
 
             card.append(img, info);
             gallery.appendChild(card);
@@ -995,15 +1039,18 @@ document.getElementById("orderForm").addEventListener("submit", async event => {
 
     try {
         
+
 const items = cart.map(item => {
     const fixed = ["fixed","retail","wholesale"].includes(
         String(item.price_type || "").toLowerCase()
     );
 
     const unitPrice = Number(item.price) || 0;
+    const isGalleryItem = Boolean(item.gallery_item_id);
 
     return {
-        product_id: item.id,
+        product_id: isGalleryItem ? null : item.id,
+        gallery_item_id: isGalleryItem ? item.gallery_item_id : null,
         product_name: item.name,
         quantity: item.quantity,
         price_type: item.price_type || "on_request",
@@ -1011,6 +1058,7 @@ const items = cart.map(item => {
         line_total: fixed ? unitPrice * item.quantity : null
     };
 });
+
 
 const total = cart.reduce((sum, item) => {
     return ["fixed","retail","wholesale"].includes(
