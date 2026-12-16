@@ -2804,6 +2804,7 @@ window.cwbInitMediaManager = async function () {
     const list = document.getElementById("mediaManagerList");
     const roleId = Number(window.cwbCurrentRoleId);
 
+    console.log("CWB role:", window.cwbCurrentRoleId);
     if (!controls || !list) return;
 
     controls.innerHTML = "";
