@@ -516,15 +516,13 @@ function showSlide(index) {
     currentSlide = index;
 }
 
-if (slides.length > 1 &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
-    if (heroTimer) clearInterval(heroTimer);
-
+if (slides.length > 1) {
     heroTimer = setInterval(() => {
         showSlide((currentSlide + 1) % slides.length);
     }, 5000);
 }
+
 
 document.getElementById("year").textContent=new Date().getFullYear();
 
