@@ -2726,7 +2726,8 @@ window.cwbInitMediaManager = function () {
 
 /* ===== C.W.B ADD PHOTO AND VIDEO ===== */
 
-window.cwbAddMediaPhoto = async function () {
+
+window.cwbAddMediaPhoto = function () {
     const client = window.cwbSupabaseClient ||
         (typeof supabaseClient !== "undefined" ? supabaseClient : null);
 
@@ -2736,9 +2737,6 @@ window.cwbAddMediaPhoto = async function () {
         return alert("You are not authorized to add photos.");
     }
 
-    const title = prompt("Enter photo title:");
-    if (title === null || !title.trim()) return;
-
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "image/*";
@@ -2746,6 +2744,9 @@ window.cwbAddMediaPhoto = async function () {
     input.onchange = async function () {
         const file = input.files[0];
         if (!file) return;
+
+        const title = prompt("Enter photo title:");
+        if (title === null || !title.trim()) return;
 
         try {
             const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -2786,6 +2787,7 @@ window.cwbAddMediaPhoto = async function () {
 
     input.click();
 };
+
 
 window.cwbAddMediaVideo = async function () {
     const client = window.cwbSupabaseClient ||
