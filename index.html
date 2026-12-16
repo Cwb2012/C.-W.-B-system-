@@ -2895,6 +2895,23 @@ window.cwbAddMediaPhoto = function () {
                     continue;
                 }
 
+                              let priceBif = null;
+
+                if (category === "product") {
+                    const enteredPrice = prompt(
+                        "Enter the current selling price in BIF:"
+                    );
+
+                    if (enteredPrice === null) continue;
+
+                    priceBif = Number(enteredPrice);
+
+                    if (!Number.isFinite(priceBif) || priceBif <= 0) {
+                        alert("Invalid price. This photo was skipped.");
+                        continue;
+                    }
+                }
+
                 const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
                 const path = "photos/" + Date.now() + "_" + safeName;
 
