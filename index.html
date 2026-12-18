@@ -1506,6 +1506,33 @@ if (salesForm) {
       if (!rows.length) {
         throw new Error('Please add at least one invoice item.');
       }
+      for (const [index, row] of rows.entries()) {
+  const itemType = row.querySelector('.sale-item-type').value;
+  const priceType = row.querySelector('.sale-price-type').value;
+  const productName = row.querySelector('.sale-product').value.trim();
+  const quantity = num(row.querySelector('.sale-quantity').value);
+
+  if (itemType === 'PRODUCT' && priceType === 'WHOLESALE') {
+    const { data, error } = await supabaseClient
+      .from('products')
+      .select('minimum_wholesale_quantity')
+      .ilike('name', productName)
+      .limit(1)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    const minimum = num(data?.minimum_wholesale_quantity ?? 1);
+
+    if (quantity < minimum) {
+      throw new Error(
+        'Item ' + (index + 1) +
+        ': Wholesale requires at least ' + minimum +
+        ' units. Please select RETAIL.'
+      );
+    }
+  }
+}
 
       const items = rows.map((row, index) => {
         const product = row.querySelector('.sale-product').value.trim();
