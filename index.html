@@ -3400,7 +3400,7 @@ if(id) el.style.display=allowed.has(id)?"":"none";
 }
 
 async function loadAccess(user){
-
+alert("LOAD ACCESS STARTED");
 const {data:profile,error:pError}=await supabaseClient
 .from("cwb_profiles")
 .select("id,full_name,active,role_id")
