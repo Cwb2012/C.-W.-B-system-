@@ -1043,9 +1043,24 @@ async function updateSaleItemPrice(row) {
     return;
   }
 
-  const priceTTC = priceType === 'WHOLESALE'
-    ? num(data.wholesale_price_bif)
-    : num(data.retail_price_bif ?? data.selling_price);
+  const quantity = num(row.querySelector('.sale-quantity').value);
+const minimumWholesale = num(data.minimum_wholesale_quantity ?? 1);
+
+const useWholesale =
+  priceType === 'WHOLESALE' && quantity >= minimumWholesale;
+
+const priceTTC = useWholesale
+  ? num(data.wholesale_price_bif)
+  : num(data.retail_price_bif ?? data.selling_price);
+
+if (priceType === 'WHOLESALE' && !useWholesale) {
+  msg(
+    'salesMessage',
+    'Wholesale requires at least ' + minimumWholesale +
+    ' units. Retail price applied.',
+    true
+  );
+}
 
   if (priceTTC <= 0) {
     amountInput.value = '';
