@@ -1055,7 +1055,7 @@ async function updateSaleItemPrice(row) {
   }
 
   // Inventory prices include VAT. Sales stores the price before VAT.
-  amountInput.value = (priceTTC / 1.18).toFixed(2);
+  amountInput.value = priceTTC.toFixed(2);
 
   updateSaleInvoicePreview();
 }
