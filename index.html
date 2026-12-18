@@ -143,7 +143,20 @@
 </form>
 
 <div id="inventoryMessage" class="message"></div>
-
+<div id="inventoryValuation" class="form-grid" style="margin:15px 0;">
+    <div class="stat-card">
+        <h3>Total Buying Value</h3>
+        <p id="inventoryBuyingTotal">0 BIF</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total Wholesale Value</h3>
+        <p id="inventoryWholesaleTotal">0 BIF</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total Retail Value</h3>
+        <p id="inventoryRetailTotal">0 BIF</p>
+    </div>
+</div>
 <div class="table-wrap">
 <table>
 <thead>
@@ -814,7 +827,25 @@ if(error){
 b.innerHTML='<tr><td colspan="9">Error loading inventory: '+esc(error.message)+'</td></tr>';
 return;
 }
+const products = data || [];
 
+const buyingTotal = products.reduce((sum,x) =>
+    sum + num(x.quantity) * num(x.buying_price), 0);
+
+const wholesaleTotal = products.reduce((sum,x) =>
+    sum + num(x.quantity) * num(x.wholesale_price_bif), 0);
+
+const retailTotal = products.reduce((sum,x) =>
+    sum + num(x.quantity) * num(x.retail_price_bif ?? x.selling_price), 0);
+
+document.getElementById('inventoryBuyingTotal').textContent =
+    money(buyingTotal) + ' BIF';
+
+document.getElementById('inventoryWholesaleTotal').textContent =
+    money(wholesaleTotal) + ' BIF';
+
+document.getElementById('inventoryRetailTotal').textContent =
+    money(retailTotal) + ' BIF';
 if(!data?.length){
 b.innerHTML='<tr><td colspan="9">No products yet.</td></tr>';
 return;
