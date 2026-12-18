@@ -1026,7 +1026,7 @@ async function updateSaleItemPrice(row) {
 
   const { data, error } = await supabaseClient
     .from('products')
-    .select('name, wholesale_price_bif, retail_price_bif, selling_price')
+    .select('name, wholesale_price_bif, retail_price_bif, selling_price, minimum_wholesale_quantity')
     .ilike('name', productName)
     .limit(1)
     .maybeSingle();
