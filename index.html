@@ -1389,9 +1389,10 @@ document.getElementById('saleItemsContainer').addEventListener('change', functio
   const row = e.target.closest('.sale-item-row');
   if (!row) return;
 
-  if (
+    if (
     e.target.classList.contains('sale-product') ||
-    e.target.classList.contains('sale-price-type')
+    e.target.classList.contains('sale-price-type') ||
+    e.target.classList.contains('sale-quantity')
   ) {
     updateSaleItemPrice(row);
   }
