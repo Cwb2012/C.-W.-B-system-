@@ -133,8 +133,20 @@
 <label>Quantity</label>
 <input id="inv_quantity" type="number" min="0" step="0.01" value="0" required>
 </div>
+<div>
+<label>Unit</label>
+<select id="inv_unit" required>
+<option value="Gallon">Gallon</option>
+<option value="Litre">Litre</option>
+<option value="Kg">Kg</option>
+<option value="PCS">PCS</option>
+</select>
+</div>
 
 <div>
+<label>Capacity per Gallon (L) — 1 Gallon = 4 L</label>
+<input id="inv_capacity_litre" type="number" min="0" step="0.01" value="4">
+</div>
 <label>Buying Price</label>
 <input id="inv_buying_price" type="number" min="0" step="0.01" value="0">
 </div>
@@ -187,6 +199,7 @@
 <th>C.W.B Product Code</th>
 <th>Category</th>
 <th>Quantity</th>
+<th>Total Litres</th>
 <th>Buying Price</th>
 <th>Wholesale Price (BIF TTC)</th>
 <th>Minimum Wholesale Quantity</th>
@@ -742,7 +755,7 @@ const inventoryForm=document.getElementById('inventoryForm');
 if(inventoryForm)inventoryForm.addEventListener('submit',async e=>{
 e.preventDefault();
 
-
+const product={
 name:document.getElementById('inv_name').value.trim(),
 Supplier:document.getElementById('inv_supplier').value.trim()||null,
 supplier_reference:document.getElementById('inv_supplier_reference').value.trim()||null,
@@ -750,6 +763,8 @@ cwb_color_group:document.getElementById('inv_color_group').value.trim()||null,
 cwb_product_code:document.getElementById('inv_cwb_code').value.trim()||null,
 category:document.getElementById('inv_category').value.trim()||null,
 quantity:num(document.getElementById('inv_quantity').value),
+unit:document.getElementById('inv_unit').value,
+capacity_litre:document.getElementById('inv_unit').value==='Gallon'?num(document.getElementById('inv_capacity_litre').value):document.getElementById('inv_unit').value==='Litre'?1:0,
 buying_price:num(document.getElementById('inv_buying_price').value),
 wholesale_price_bif:num(document.getElementById('inv_wholesale_price').value),
 retail_price_bif:num(document.getElementById('inv_retail_price').value),
@@ -785,6 +800,9 @@ const matches=(products||[]).filter(p=>
 (p.supplier_reference||'').trim().toLowerCase()===normalizedReference &&
 (p.cwb_color_group||'').trim().toLowerCase()===normalizedColorGroup &&
 (p.cwb_product_code||'').trim().toLowerCase()===normalizedCwbCode
+     &&
+(p.unit||'')===product.unit &&
+num(p.capacity_litre)===product.capacity_litre                               
 ); 
 
 if(matches.length===1){
@@ -810,6 +828,10 @@ document.getElementById('inv_quantity').value=0;
 document.getElementById('inv_buying_price').value=0;
 document.getElementById('inv_wholesale_price').value=0;
 document.getElementById('inv_retail_price').value=0;
+document.getElementById('inv_unit').value='Gallon';
+document.getElementById('inv_capacity_litre').value=4;
+document.getElementById('inv_unit').value='Gallon';
+document.getElementById('inv_capacity_litre').value=4;
 
 msg('inventoryMessage',
 'Existing product found. Stock increased from '+oldQuantity+' to '+newQuantity+'. Existing prices were preserved.');
@@ -847,15 +869,14 @@ async function loadInventory(){
 const b=document.getElementById('inventoryTableBody');
 if(!b)return;
 
-b.innerHTML='<tr><td colspan="9">Loading...</td></tr>';
-
+b.innerHTML='<tr><td colspan="14">Loading...</td></tr>';
 const {data,error}=await supabaseClient
 .from('products')
 .select('*')
 .order('created_at',{ascending:false});
 
 if(error){
-b.innerHTML='<tr><td colspan="9">Error loading inventory: '+esc(error.message)+'</td></tr>';
+b.innerHTML='<tr><td colspan="14">Error loading inventory: '+esc(error.message)+'</td></tr>';
 return;
 }
 const products = data || [];
@@ -878,7 +899,7 @@ document.getElementById('inventoryWholesaleTotal').textContent =
 document.getElementById('inventoryRetailTotal').textContent =
     money(retailTotal) + ' BIF';
 if(!data?.length){
-b.innerHTML='<tr><td colspan="9">No products yet.</td></tr>';
+b.innerHTML='<tr><td colspan="14">No products yet.</td></tr>';
 return;
 }
 
@@ -892,7 +913,8 @@ b.innerHTML=data.map(x=>`<tr>
 <td>${esc(x.cwb_color_group||'')}</td>
 <td>${esc(x.cwb_product_code||'')}</td>
 <td>${esc(x.category||'')}</td>
-<td>${money(x.quantity)}</td>
+<td>${money(x.quantity)} ${esc(x.unit||'')}</td>
+<td>${money(num(x.quantity)*num(x.capacity_litre))} L</td>
 <td>${money(x.buying_price)}</td>
 <td>${money(x.wholesale_price_bif??0)}</td>
 <td>${money(x.minimum_wholesale_quantity??1)}</td>
