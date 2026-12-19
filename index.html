@@ -766,8 +766,7 @@ msg('inventoryMessage','Checking existing inventory...');
 
 const {data:products,error:searchError}=await supabaseClient
 .from('products')
-.select('id,name,quantity,Supplier,supplier_reference,cwb_color_group,cwb_product_code');
-
+.select('id,name,quantity,Supplier,supplier_reference,cwb_color_group,cwb_product_code,unit,capacity_litre,capacity_kg');
 if(searchError){
 msg('inventoryMessage','Error checking inventory: '+searchError.message,true);
 return;
@@ -777,17 +776,16 @@ const normalizedName=product.name.trim().toLowerCase();
 const normalizedSupplier=(product.Supplier||'').trim().toLowerCase();
 const normalizedReference=(product.supplier_reference||'').trim().toLowerCase();
 
+const normalizedColorGroup=(product.cwb_color_group||'').trim().toLowerCase();
+const normalizedCwbCode=(product.cwb_product_code||'').trim().toLowerCase();
+
 const matches=(products||[]).filter(p=>
 (p.name||'').trim().toLowerCase()===normalizedName &&
 (p.Supplier||'').trim().toLowerCase()===normalizedSupplier &&
-(p.supplier_reference||'').trim().toLowerCase()===normalizedReference
-);
-if(matches.length>1){
-msg('inventoryMessage',
-'ERROR: More than one product has this name. No stock was changed. Please check Inventory.',
-true);
-return;
-}
+(p.supplier_reference||'').trim().toLowerCase()===normalizedReference &&
+(p.cwb_color_group||'').trim().toLowerCase()===normalizedColorGroup &&
+(p.cwb_product_code||'').trim().toLowerCase()===normalizedCwbCode
+); 
 
 if(matches.length===1){
 
