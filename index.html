@@ -104,6 +104,25 @@
 <label>Product Name</label>
 <input id="inv_name" required>
 </div>
+  <div>
+<label>Supplier / Shop</label>
+<input id="inv_supplier" placeholder="Example: Boutique A">
+</div>
+
+<div>
+<label>Supplier Original Code</label>
+<input id="inv_supplier_reference" placeholder="Example: 1K 70">
+</div>
+
+<div>
+<label>C.W.B Color Group</label>
+<input id="inv_color_group" placeholder="Example: Silver Metallic">
+</div>
+
+<div>
+<label>C.W.B Product Code</label>
+<input id="inv_cwb_code" placeholder="Example: CWB-SILVER">
+</div>
 
 <div>
 <label>Category</label>
@@ -162,6 +181,10 @@
 <thead>
 <tr>
 <th>Product</th>
+<th>Supplier / Shop</th>
+<th>Supplier Original Code</th>
+<th>C.W.B Color Group</th>
+<th>C.W.B Product Code</th>
 <th>Category</th>
 <th>Quantity</th>
 <th>Buying Price</th>
@@ -720,8 +743,11 @@ if(inventoryForm)inventoryForm.addEventListener('submit',async e=>{
 e.preventDefault();
 
 
-const product={
 name:document.getElementById('inv_name').value.trim(),
+Supplier:document.getElementById('inv_supplier').value.trim()||null,
+supplier_reference:document.getElementById('inv_supplier_reference').value.trim()||null,
+cwb_color_group:document.getElementById('inv_color_group').value.trim()||null,
+cwb_product_code:document.getElementById('inv_cwb_code').value.trim()||null,
 category:document.getElementById('inv_category').value.trim()||null,
 quantity:num(document.getElementById('inv_quantity').value),
 buying_price:num(document.getElementById('inv_buying_price').value),
@@ -740,7 +766,7 @@ msg('inventoryMessage','Checking existing inventory...');
 
 const {data:products,error:searchError}=await supabaseClient
 .from('products')
-.select('id,name,quantity');
+.select('id,name,quantity,Supplier,supplier_reference,cwb_color_group,cwb_product_code');
 
 if(searchError){
 msg('inventoryMessage','Error checking inventory: '+searchError.message,true);
@@ -748,11 +774,14 @@ return;
 }
 
 const normalizedName=product.name.trim().toLowerCase();
+const normalizedSupplier=(product.Supplier||'').trim().toLowerCase();
+const normalizedReference=(product.supplier_reference||'').trim().toLowerCase();
 
 const matches=(products||[]).filter(p=>
-(p.name||'').trim().toLowerCase()===normalizedName
+(p.name||'').trim().toLowerCase()===normalizedName &&
+(p.Supplier||'').trim().toLowerCase()===normalizedSupplier &&
+(p.supplier_reference||'').trim().toLowerCase()===normalizedReference
 );
-
 if(matches.length>1){
 msg('inventoryMessage',
 'ERROR: More than one product has this name. No stock was changed. Please check Inventory.',
@@ -801,6 +830,10 @@ return;
 }
 
 e.target.reset();
+document.getElementById('inv_supplier').value='';
+document.getElementById('inv_supplier_reference').value='';
+document.getElementById('inv_color_group').value='';
+document.getElementById('inv_cwb_code').value='';
 document.getElementById('inv_quantity').value=0;
 document.getElementById('inv_buying_price').value=0;
 document.getElementById('inv_wholesale_price').value=0;
@@ -856,6 +889,10 @@ const canEditWholesaleMinimum =
 
 b.innerHTML=data.map(x=>`<tr>
 <td>${esc(x.name)}</td>
+<td>${esc(x.Supplier||'')}</td>
+<td>${esc(x.supplier_reference||'')}</td>
+<td>${esc(x.cwb_color_group||'')}</td>
+<td>${esc(x.cwb_product_code||'')}</td>
 <td>${esc(x.category||'')}</td>
 <td>${money(x.quantity)}</td>
 <td>${money(x.buying_price)}</td>
