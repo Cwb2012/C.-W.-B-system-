@@ -783,7 +783,7 @@ msg('inventoryMessage','Checking existing inventory...');
 
 const {data:products,error:searchError}=await supabaseClient
 .from('products')
-.select('id,name,quantity,Supplier,supplier_reference,cwb_color_group,cwb_product_code,unit,capacity_litre,capacity_kg');
+.select('id,name,quantity,Supplier,supplier_reference,cwb_color_group,cwb_product_code,category,unit,capacity_litre,capacity_kg');
 if(searchError){
 msg('inventoryMessage','Error checking inventory: '+searchError.message,true);
 return;
@@ -884,6 +884,7 @@ function populateSaleProductOptions(products) {
     (products || []).forEach(product => {
       const option = document.createElement('option');
       option.value = String(product.id);
+      option.dataset.productName = product.name;
       option.textContent =
         product.name + ' | ' +
         (product.Supplier || '') + ' | ' +
@@ -1021,34 +1022,24 @@ loadInventory();
 
 // UPDATE INVENTORY STOCK SAFELY
 // Returns { tracked:false } for services not found in Inventory.
-async function changeProductStock(productName, change) {
-  const { data: products, error: findError } = await supabaseClient
+async function changeProductStock(productId, change) {
+  const { data: product, error: findError } = await supabaseClient
     .from('products')
     .select('id, name, quantity')
-    .eq('name', productName)
-    .limit(2);
+    .eq('id', productId)
+    .maybeSingle();
 
   if (findError) throw findError;
 
-  if (!products || products.length === 0) {
-    return { tracked: false };
-  }
-
-  if (products.length > 1) {
-    throw new Error(
-      'More than one Inventory product has this name. Please correct the duplicate product names first.'
-    );
-  }
-
-  const product = products[0];
-
+  if (!product) {
+  return { tracked: false };
+}
   for (let attempt = 0; attempt < 5; attempt++) {
     const currentQuantity = num(product.quantity);
     const nextQuantity = currentQuantity + change;
-
     if (nextQuantity < 0) {
       throw new Error(
-        'Insufficient stock for "' + productName +
+        'Insufficient stock for "' + product.name +
         '". Available quantity: ' + currentQuantity + '.'
       );
     }
@@ -1623,8 +1614,10 @@ if (salesForm) {
   }
 }
 
-      const items = rows.map((row, index) => {
-        const product = row.querySelector('.sale-product').value.trim();
+        const items = rows.map((row, index) => {
+        const productSelect = row.querySelector('.sale-product');
+        const productId = productSelect.value.trim();
+        const product = productSelect.selectedOptions[0]?.dataset.productName || '';
         const itemType = row.querySelector('.sale-item-type').value;
         const quantity = Number(row.querySelector('.sale-quantity').value);
         const unitPrice = num(row.querySelector('.sale-amount').value);
@@ -1650,6 +1643,7 @@ if (salesForm) {
 
         return {
           product,
+          productId,
           itemType,
           quantity,
           unitPrice,
@@ -1677,21 +1671,20 @@ if (salesForm) {
       const stockTotals = new Map();
 
       items.forEach(item => {
-        if (item.itemType === 'PRODUCT') {
-          stockTotals.set(
-            item.product,
-            (stockTotals.get(item.product) || 0) + item.quantity
-          );
-        }
-      });
-
+  if (item.itemType === 'PRODUCT') {
+    stockTotals.set(
+      item.productId,
+      (stockTotals.get(item.productId) || 0) + item.quantity
+    );
+  }
+});
       // Reduce stock for products only. Services do not affect stock.
-      for (const [productName, quantity] of stockTotals) {
+      for (const [productId, quantity] of stockTotals) {
         const result = await changeProductStock(productName, -quantity);
 
         if (!result || !result.tracked) {
           throw new Error(
-            'Product "' + productName +
+            'Product ID "' + productName +
             '" was not found in Inventory. No invoice was saved.'
           );
         }
