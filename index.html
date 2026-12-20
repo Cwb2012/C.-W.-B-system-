@@ -1680,17 +1680,16 @@ if (salesForm) {
 });
       // Reduce stock for products only. Services do not affect stock.
       for (const [productId, quantity] of stockTotals) {
-        const result = await changeProductStock(productName, -quantity);
-
+        const result = await changeProductStock(productId, -quantity);
         if (!result || !result.tracked) {
           throw new Error(
-            'Product ID "' + productName +
+            'Product ID "' + productId +
             '" was not found in Inventory. No invoice was saved.'
           );
         }
 
         stockChangesApplied.push({
-          product: productName,
+          productId: productId,
           quantity
         });
       }
@@ -1756,17 +1755,17 @@ if (salesForm) {
       if (!saleSaved) {
         for (const change of stockChangesApplied.reverse()) {
           try {
-            await changeProductStock(change.product, change.quantity);
+            await changeProductStock(change.productId, change.quantity);
           } catch (restoreError) {
             console.error(
-              'Stock restoration failed for ' + change.product,
+              'Stock restoration failed for ' + change.productId,
               restoreError
             );
 
             msg(
               'salesMessage',
               'IMPORTANT: Stock restoration failed for ' +
-              change.product + '. Please check Inventory manually.',
+              change.productId + '. Please check Inventory manually.',
               true
             );
           }
