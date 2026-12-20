@@ -1516,6 +1516,7 @@ async function loadSales() {
 
     sales = (data || []).map(row => ({
       id: row.id,
+      productId: row.product_id,
       date: row.created_at
         ? String(row.created_at).slice(0, 10)
         : '',
@@ -1698,6 +1699,7 @@ if (salesForm) {
       const saleRecords = items.map(item => ({
         Customer_name: customer,
         Product_name: item.product,
+        product_id: item.productId,
         Product: item.itemType,
         quantity: item.quantity,
         Selling_price: item.unitPrice,
@@ -1806,7 +1808,7 @@ async function deleteSale(id) {
     const quantity = num(saleToDelete.quantity) || 1;
     let stockRestored = false;
     if (saleToDelete.itemType === 'PRODUCT') {
-      const restored = await changeProductStock(saleToDelete.product, quantity);
+      const restored = await changeProductStock(saleToDelete.productId, -quantity);
       if (!restored.tracked) throw new Error('The product is no longer present in Inventory; sale was not deleted.');
       stockRestored = true;
     }
