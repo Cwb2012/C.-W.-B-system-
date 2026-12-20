@@ -139,7 +139,7 @@
 <option value="Gallon">Gallon</option>
 <option value="Litre">Litre</option>
 <option value="Kg">Kg</option>
-<option value="PCS">PCS</option>
+<option value="pieces">PCS</option>
 </select>
 </div>
 
@@ -802,6 +802,8 @@ const matches=(products||[]).filter(p=>
 (p.supplier_reference||'').trim().toLowerCase()===normalizedReference &&
 (p.cwb_color_group||'').trim().toLowerCase()===normalizedColorGroup &&
 (p.cwb_product_code||'').trim().toLowerCase()===normalizedCwbCode
+  &&
+(p.category||'').trim().toLowerCase()===(product.category||'').trim().toLowerCase()
      &&
 (p.unit||'')===product.unit &&
 num(p.capacity_litre)===product.capacity_litre                               
