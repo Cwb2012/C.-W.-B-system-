@@ -807,8 +807,12 @@ const matches=(products||[]).filter(p=>
 num(p.capacity_litre)===product.capacity_litre                               
 ); 
 
-if(matches.length===1){
+if(matches.length>1){
+msg('inventoryMessage','Multiple identical products found. Please check inventory before adding stock.',true);
+return;
+}
 
+if(matches.length>=1){
 const existing=matches[0];
 const oldQuantity=num(existing.quantity);
 const newQuantity=oldQuantity+product.quantity;
@@ -830,8 +834,6 @@ document.getElementById('inv_quantity').value=0;
 document.getElementById('inv_buying_price').value=0;
 document.getElementById('inv_wholesale_price').value=0;
 document.getElementById('inv_retail_price').value=0;
-document.getElementById('inv_unit').value='Gallon';
-document.getElementById('inv_capacity_litre').value=4;
 document.getElementById('inv_unit').value='Gallon';
 document.getElementById('inv_capacity_litre').value=4;
 
@@ -860,7 +862,8 @@ document.getElementById('inv_quantity').value=0;
 document.getElementById('inv_buying_price').value=0;
 document.getElementById('inv_wholesale_price').value=0;
 document.getElementById('inv_retail_price').value=0;
-
+document.getElementById('inv_unit').value='Gallon';
+document.getElementById('inv_capacity_litre').value=4;
 msg('inventoryMessage','New product saved successfully to Supabase.');
 
 loadInventory();
@@ -940,7 +943,7 @@ b.innerHTML=data.map(x=>`<tr>
 <td>${esc(x.cwb_product_code||'')}</td>
 <td>${esc(x.category||'')}</td>
 <td>${money(x.quantity)} ${esc(x.unit||'')}</td>
-<td>${money(num(x.quantity)*num(x.capacity_litre))} L</td>
+<td>${x.unit==='Gallon'?money(num(x.quantity)*num(x.capacity_litre))+' L':x.unit==='Litre'?money(num(x.quantity))+' L':x.unit==='Kg'?money(num(x.quantity)*num(x.capacity_kg||1))+' Kg':money(x.quantity)+' '+esc(x.unit||'')}</td>
 <td>${money(x.buying_price)}</td>
 <td>${money(x.wholesale_price_bif??0)}</td>
 <td>${money(x.minimum_wholesale_quantity??1)}</td>
