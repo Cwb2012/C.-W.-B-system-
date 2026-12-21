@@ -1808,13 +1808,13 @@ async function deleteSale(id) {
     const quantity = num(saleToDelete.quantity) || 1;
     let stockRestored = false;
     if (saleToDelete.itemType === 'PRODUCT') {
-      const restored = await changeProductStock(saleToDelete.productId, -quantity);
+      const restored = await changeProductStock(saleToDelete.productId, quantity);
       if (!restored.tracked) throw new Error('The product is no longer present in Inventory; sale was not deleted.');
       stockRestored = true;
     }
     const { error } = await supabaseClient.from('sales').delete().eq('id', id);
     if (error) {
-      if (stockRestored) { try { await changeProductStock(saleToDelete.product, -quantity); } catch (rollbackError) { console.error('Stock rollback failed after delete error:', rollbackError); } }
+      if (stockRestored) { try { await changeProductStock(saleToDelete.productId, -quantity); } catch (rollbackError) { console.error('Stock rollback failed after delete error:', rollbackError); } }
       throw error;
     }
     await loadSales(); await loadInventory();
