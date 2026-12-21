@@ -812,7 +812,9 @@ async function loadProducts(){
 
     if(error) throw error;
 
-    products = data || [];
+    products = (data || []).filter(product =>
+  String(product.name || "").trim().toLowerCase() !== "test cwb"
+);
     container.innerHTML = "";
 
     if(!products.length){
