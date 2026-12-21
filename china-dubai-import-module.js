@@ -1702,7 +1702,38 @@ async function loadShipment(shipmentId) {
     return null;
   }
 }
+async function uploadItemPhoto(item) {
+  if (!item || !item.photo_file || !item.db_id) return;
 
+  const db = getCDIDatabase();
+  const file = item.photo_file;
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const filePath =
+    currentShipmentId + '/' +
+    item.db_id + '/' +
+    Date.now() + '_' + safeName;
+
+  const uploadResult = await db.storage
+    .from(BUCKET)
+    .upload(filePath, file, {
+      upsert: true,
+      contentType: file.type || 'image/jpeg'
+    });
+
+  if (uploadResult.error) throw uploadResult.error;
+
+  const saveResult = await db
+    .from(TABLES.items)
+    .update({ photo_path: uploadResult.data.path })
+    .eq('id', item.db_id)
+    .eq('shipment_id', currentShipmentId);
+
+  if (saveResult.error) throw saveResult.error;
+
+  item.photo_path = uploadResult.data.path;
+  item.photo_file = null;
+}
 async function uploadShipmentDocument(
   file,
   documentType = 'Document',
