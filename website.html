@@ -806,7 +806,8 @@ async function loadProducts(){
         wholesale_price_bif,
         minimum_wholesale_quantity,
         capacity_litre,
-        capacity_kg
+        capacity_kg,
+        photo_path
       `)
       .order("name",{ascending:true});
 
@@ -824,12 +825,21 @@ async function loadProducts(){
 
     setStatus("shopStatus","");
 
-    products.forEach(product=>{
+    products.forEach((product,index)=>{
       const card = document.createElement("article");
       card.className = "product-card";
-
+        
       const info = document.createElement("div");
       info.className = "product-info";
+        const imageUrl = productPhotoUrls[index];
+
+if (imageUrl) {
+  const image = document.createElement("img");
+  image.src = imageUrl;
+  image.alt = product.name || "C.W.B Product";
+  image.loading = "lazy";
+  card.append(image);
+}
 
       const title = document.createElement("h3");
       title.textContent = product.name || "C.W.B Product";
