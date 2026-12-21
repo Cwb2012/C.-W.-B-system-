@@ -3068,6 +3068,16 @@ function attachCDIEvents() {
       }
       return;
     }
+     if (button.dataset.action === 'open-item-photo') {
+  const index = Number(button.dataset.index);
+  const item = items[index];
+
+  if (item && item.photo_path) {
+    await openShipmentDocument(item.photo_path);
+  }
+
+  return;
+}
 
     if (button.dataset.cdiOpenDocument) {
       await openShipmentDocument(button.dataset.cdiOpenDocument);
@@ -3398,6 +3408,16 @@ function renderItems() {
 
     const supplier = getItemSupplier(item);
     let statusAction = '';
+     let photoAction = '';
+
+if (item.photo_path) {
+  photoAction = `
+    <button type="button"
+      data-action="open-item-photo"
+      data-index="${index}">
+      VOIR LA PHOTO
+    </button>`;
+}
 
     if (item.db_id && item.status === 'Draft') {
       statusAction = `<button type="button" data-action="arrived" data-index="${index}">CONFIRMER ARRIVÉE</button>`;
