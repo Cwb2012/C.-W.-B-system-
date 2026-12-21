@@ -3443,6 +3443,7 @@ if (item.photo_path) {
         <p>Statut : ${escapeHTML(item.status || 'Draft')}</p>
         <p>${escapeHTML(item.notes)}</p>
         ${statusAction}
+        ${photoAction}
       </div>
     `;
   }).join('');
