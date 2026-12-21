@@ -193,6 +193,7 @@
 <thead>
 <tr>
 <th>Product</th>
+<th>Photo</th>
 <th>Supplier / Shop</th>
 <th>Supplier Original Code</th>
 <th>C.W.B Color Group</th>
@@ -901,7 +902,7 @@ async function loadInventory(){
 const b=document.getElementById('inventoryTableBody');
 if(!b)return;
 
-b.innerHTML='<tr><td colspan="14">Loading...</td></tr>';
+b.innerHTML='<tr><td colspan="15">Loading...</td></tr>';
 const {data,error}=await supabaseClient
 .from('products')
 .select('*')
@@ -912,6 +913,13 @@ b.innerHTML='<tr><td colspan="14">Error loading inventory: '+esc(error.message)+
 return;
 }
 const products = data || [];
+  const photoUrls = await Promise.all(products.map(async x => {
+  if (!x.photo_path) return '';
+  const { data: photo } = await supabaseClient.storage
+    .from('cwb-china-dubai-customs')
+    .createSignedUrl(x.photo_path, 3600);
+  return photo?.signedUrl || '';
+}));
 populateSaleProductOptions(products);
 const buyingTotal = products.reduce((sum,x) =>
     sum + num(x.quantity) * num(x.buying_price), 0);
@@ -940,6 +948,7 @@ const canEditWholesaleMinimum =
 
 b.innerHTML=data.map(x=>`<tr>
 <td>${esc(x.name)}</td>
+<td>${photoUrls[products.indexOf(x)] ? `<img src="${photoUrls[products.indexOf(x)]}" style="width:65px;height:65px;object-fit:contain;">` : '—'}</td>
 <td>${esc(x.Supplier||'')}</td>
 <td>${esc(x.supplier_reference||'')}</td>
 <td>${esc(x.cwb_color_group||'')}</td>
