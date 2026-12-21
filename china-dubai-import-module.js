@@ -1266,13 +1266,17 @@ photo_path: item.photo_path || null
 
       } else {
         const itemResult = await db
-          .from(TABLES.items)
-          .insert({
-            ...itemPayload,
-            status: 'Draft'
-          });
+  .from(TABLES.items)
+  .insert({
+    ...itemPayload,
+    status: 'Draft'
+  })
+  .select('id')
+  .single();
 
-        if (itemResult.error) throw itemResult.error;
+if (itemResult.error) throw itemResult.error;
+
+item.db_id = itemResult.data.id;
       }
     }
 
