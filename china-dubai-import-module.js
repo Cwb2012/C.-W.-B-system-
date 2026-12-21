@@ -1278,6 +1278,8 @@ if (itemResult.error) throw itemResult.error;
 
 item.db_id = itemResult.data.id;
       }
+
+      await uploadItemPhoto(item);
     }
 
     // Enregistrer ou mettre à jour les frais d'entreprise.
