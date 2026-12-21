@@ -191,7 +191,9 @@ obr_customs_currency: data.obr_customs_currency || 'USD',
     status: data.status || 'Draft',
     stock_received_at: data.stock_received_at || null,
 
-    notes: data.notes || ''
+        notes: data.notes || '',
+    photo_path: data.photo_path || null,
+    photo_file: null
   };
 
   items.push(item);
@@ -1228,7 +1230,8 @@ async function saveShipment() {
         wholesale_price_bif: safeNumber(item.wholesale_price_bif),
         retail_price_bif: safeNumber(item.retail_price_bif),
 
-        notes: item.notes
+        notes: item.notes,
+photo_path: item.photo_path || null
       };
 
       if (item.db_id) {
@@ -2308,8 +2311,15 @@ function renderEditableItems() {
 
     return `
       <div class="cdi-card" data-cdi-readonly="${readOnly}">
-        <h3>Marchandise ${index + 1}</h3>
-        ${cdiSelect('Fournisseur de cette marchandise', 'cdiItemSupplier' + index, supplierOptions, item.supplierIndex)}
+                <label class="cdi-field">
+          <span>Photo de cette marchandise</span>
+          <input
+            type="file"
+            accept="image/*"
+            data-cdi-item-photo="${index}"
+            ${readOnly ? 'disabled' : ''}
+          >
+        </label>
         ${cdiField('Nom de la marchandise', 'cdiItemName' + index, item.item_name, 'text', `data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="item_name" ${readOnly ? 'disabled' : ''}`)}
         ${cdiField('Catégorie', 'cdiItemCategory' + index, item.category, 'text', `data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="category" ${readOnly ? 'disabled' : ''}`)}
         ${cdiField('Unité', 'cdiItemUnit' + index, item.unit, 'text', `data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="unit" ${readOnly ? 'disabled' : ''}`)}
@@ -2675,6 +2685,14 @@ function attachCDIEvents() {
   });
   root.addEventListener('change', async function (event) {
     const element = event.target;
+         if (element.dataset.cdiItemPhoto !== undefined) {
+      const photoIndex = Number(element.dataset.cdiItemPhoto);
+      const photoFile = element.files && element.files[0];
+
+      if (items[photoIndex] && photoFile) {
+        items[photoIndex].photo_file = photoFile;
+      }
+    }
 
     if (element.dataset.cdiList) {
       const list = element.dataset.cdiList;
