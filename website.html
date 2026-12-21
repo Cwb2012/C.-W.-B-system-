@@ -816,6 +816,15 @@ async function loadProducts(){
     products = (data || []).filter(product =>
   String(product.name || "").trim().toLowerCase() !== "test cwb"
 );
+      const productPhotoUrls = await Promise.all(products.map(async product => {
+  if (!product.photo_path) return "";
+
+  const { data: photo } = await db.storage
+    .from("cwb-china-dubai-customs")
+    .createSignedUrl(product.photo_path, 3600);
+
+  return photo?.signedUrl || "";
+}));
     container.innerHTML = "";
 
     if(!products.length){
