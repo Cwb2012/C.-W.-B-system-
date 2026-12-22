@@ -4065,7 +4065,7 @@ function initializeChinaDubaiImport() {
 window.cwbInitChinaDubaiImport = initializeChinaDubaiImport;
    
 if (document.readyState === 'loading') {
-   6
+   
   document.addEventListener('DOMContentLoaded', initializeChinaDubaiImport);
 } else {
   initializeChinaDubaiImport();
