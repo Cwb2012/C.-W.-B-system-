@@ -193,7 +193,9 @@ obr_customs_currency: data.obr_customs_currency || 'USD',
 
         notes: data.notes || '',
     photo_path: data.photo_path || null,
-    photo_file: null
+photo_file: null,
+website_published: data.website_published || false,
+website_photo_path: data.website_photo_path || null
   };
 
   items.push(item);
@@ -1736,6 +1738,92 @@ async function uploadItemPhoto(item) {
   item.photo_path = uploadResult.data.path;
   item.photo_file = null;
 }
+   async function publishCDIItemToWebsite(item) {
+  const db = getCDIDatabase();
+
+  if (!item || !item.db_id) {
+    throw new Error('Article non enregistré.');
+  }
+
+  if (!item.photo_path) {
+    throw new Error('Ajoutez d’abord une photo à cet article.');
+  }
+
+  const { data: authData } = await db.auth.getUser();
+  const user = authData && authData.user;
+
+  if (!user) {
+    throw new Error('Connexion utilisateur introuvable.');
+  }
+
+  const { data: profile, error: profileError } = await db
+    .from('cwb_profiles')
+    .select('role_id, active')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profileError) throw profileError;
+
+  if (!profile || ![1, 7].includes(Number(profile.role_id)) ||
+      profile.active === false) {
+    throw new Error('Publication réservée au CEO et au Website/Social.');
+  }
+
+  const { data: photo, error: downloadError } = await db.storage
+    .from(BUCKET)
+    .download(item.photo_path);
+
+  if (downloadError) throw downloadError;
+
+  const publicPath =
+    'china-dubai/' + item.db_id + '/' + Date.now() + '.jpg';
+
+  const { error: uploadError } = await db.storage
+    .from('cwb-gallery')
+    .upload(publicPath, photo, {
+      upsert: true,
+      contentType: photo.type || 'image/jpeg'
+    });
+
+  if (uploadError) throw uploadError;
+
+  const { data: publicData } = db.storage
+    .from('cwb-gallery')
+    .getPublicUrl(publicPath);
+
+  const publicUrl = publicData.publicUrl;
+
+  const { error: insertError } = await db
+    .from('gallery_items')
+    .insert({
+      title: item.item_name,
+      description: item.notes || '',
+      item_type: 'product',
+      media_type: 'photo',
+      media_url: publicUrl,
+      storage_path: publicPath,
+      price_bif: safeNumber(item.retail_price_bif),
+      wholesale_price_bif: safeNumber(item.wholesale_price_bif),
+      created_by: user.id
+    });
+
+  if (insertError) throw insertError;
+
+  const { error: updateError } = await db
+    .from(TABLES.items)
+    .update({
+      website_published: true,
+      website_photo_path: publicPath
+    })
+    .eq('id', item.db_id);
+
+  if (updateError) throw updateError;
+
+  item.website_published = true;
+  item.website_photo_path = publicPath;
+
+  alert('Article publié sur le Website avec succès.');
+}
 async function uploadShipmentDocument(
   file,
   documentType = 'Document',
@@ -3087,7 +3175,22 @@ function attachCDIEvents() {
 
   return;
 }
+if (button.dataset.action === 'publish-website') {
+  const index = Number(button.dataset.index);
+  const item = items[index];
 
+  if (!item) return;
+
+  try {
+    await publishCDIItemToWebsite(item);
+    renderItems();
+  } catch (error) {
+    console.error('CDI website publication error:', error);
+    alert(error.message || 'Impossible de publier cet article sur le Website.');
+  }
+
+  return;
+}
     if (button.dataset.cdiOpenDocument) {
       await openShipmentDocument(button.dataset.cdiOpenDocument);
       return;
@@ -3451,13 +3554,16 @@ if (item.photo_path) {
         <p>Prix de détail : ${cdiFormat(item.retail_price_bif)} BIF</p>
         <p>Statut : ${escapeHTML(item.status || 'Draft')}</p>
         <p>${escapeHTML(item.notes)}</p>
-        ${statusAction}
+               ${statusAction}
         ${photoAction}
+        ${item.db_id && item.photo_path ? `
+          <button type="button"
+            data-action="publish-website"
+            data-index="${index}">
+            PUBLIER SUR LE WEBSITE
+          </button>
+        ` : ''}
       </div>
-    `;
-  }).join('');
-}
-
 
 function renderCosts() {
   const list = document.getElementById('cdiCostsList');
