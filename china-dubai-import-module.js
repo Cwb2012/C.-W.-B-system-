@@ -3564,6 +3564,9 @@ if (item.photo_path) {
           </button>
         ` : ''}
       </div>
+          `;
+  }).join('');
+}
 
 function renderCosts() {
   const list = document.getElementById('cdiCostsList');
