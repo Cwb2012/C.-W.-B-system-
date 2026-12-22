@@ -646,12 +646,27 @@ async function loadWebsiteOrders() {
 function showModule(id) {
     const key = String(id || '').toLowerCase();
   
+
     // Initialize import modules safely
-    if (key === 'chinadubai' && window.cwbInitChinaDubaiImport) {
+    if (key === 'chinadubai') {
+        if (typeof window.cwbInitChinaDubaiImport !== 'function') {
+            console.error('China & Dubai Import module not loaded.');
+            alert('Erreur : le module China & Dubai Import n’est pas chargé.');
+            return;
+        }
+
         try {
-            window.cwbInitChinaDubaiImport();
+            const result = window.cwbInitChinaDubaiImport();
+
+            if (result && typeof result.catch === 'function') {
+                result.catch(function(error) {
+                    console.error('CDI initialization error:', error);
+                    alert('Erreur China & Dubai Import : ' + error.message);
+                });
+            }
         } catch (error) {
             console.error('CDI initialization error:', error);
+            alert('Erreur China & Dubai Import : ' + error.message);
         }
     }
 
