@@ -658,11 +658,12 @@ function showModule(id) {
     let targetId = id;
 
     if (key === 'chinadubai') {
-        targetId = 'chinaDubaiImport';
-    } else if (key === 'japanimport') {
-        targetId = 'japanCarImportModule';
-    }
-
+    targetId = 'chinaDubaiImport';
+} else if (key === 'japanimport') {
+    targetId = 'japanCarImportModule';
+} else if (key === 'websiteorders') {
+    targetId = 'websiteOrders';
+}
     const target = document.getElementById(targetId);
 
     if (!target) {
@@ -4324,6 +4325,8 @@ if(document.readyState==="loading"){
   
   });
 })();
+</script>
+  
 <script src="./china-dubai-import-module.js?v=20261223-1"></script>
 <script src="./japan-car-import-module.js?v=20261213-2"></script>
 <script>
