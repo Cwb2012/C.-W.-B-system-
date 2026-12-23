@@ -3485,7 +3485,7 @@ function renderSuppliers() {
       </div>
     `;
 }).join('');
-}
+
   select.innerHTML = '<option value="">Choisir un fournisseur</option>' +
     suppliers.map(function (supplier, index) {
       return `<option value="${index}">${escapeHTML(supplier.supplier_name)}</option>`;
