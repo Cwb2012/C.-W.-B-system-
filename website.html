@@ -794,7 +794,7 @@ async function loadProducts(){
 
   try{
     const {data,error} = await db
-      .from("cwb_public_products")
+      .from("products")
       .select(`
         id,
         name,
@@ -814,17 +814,24 @@ async function loadProducts(){
     if(error) throw error;
 
     products = (data || []).filter(product =>
-  String(product.name || "").trim().toLowerCase() !== "test cwb"
-);
-      const productPhotoUrls = await Promise.all(products.map(async product => {
-  if (!product.photo_path) return "";
+      String(product.name || "").trim().toLowerCase() !== "test cwb"
+    );
 
-  const { data: photo } = await db.storage
-    .from("cwb-china-dubai-customs")
-    .createSignedUrl(product.photo_path, 3600);
+    const productPhotoUrls = await Promise.all(products.map(async product => {
+      if (!product.photo_path) return "";
 
-  return photo?.signedUrl || "";
-}));
+      const { data: photo, error: photoError } = await db.storage
+        .from("cwb-china-dubai-customs")
+        .createSignedUrl(product.photo_path, 3600);
+
+      if(photoError) {
+        console.error("Product photo error:", photoError);
+        return "";
+      }
+
+      return photo?.signedUrl || "";
+    }));
+
     container.innerHTML = "";
 
     if(!products.length){
@@ -837,18 +844,19 @@ async function loadProducts(){
     products.forEach((product,index)=>{
       const card = document.createElement("article");
       card.className = "product-card";
-        
+
       const info = document.createElement("div");
       info.className = "product-info";
-        const imageUrl = productPhotoUrls[index];
 
-if (imageUrl) {
-  const image = document.createElement("img");
-  image.src = imageUrl;
-  image.alt = product.name || "C.W.B Product";
-  image.loading = "lazy";
-  card.append(image);
-}
+      const imageUrl = productPhotoUrls[index];
+
+      if (imageUrl) {
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = product.name || "C.W.B Product";
+        image.loading = "lazy";
+        card.append(image);
+      }
 
       const title = document.createElement("h3");
       title.textContent = product.name || "C.W.B Product";
@@ -910,7 +918,7 @@ if (imageUrl) {
     setStatus("shopStatus",showSupabaseError(tr("productError"),error));
   }
 }
-
+    
 function addToCart(productId, quantity){
   const product = products.find(
     p => String(p.id) === String(productId)
