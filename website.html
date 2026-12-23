@@ -810,11 +810,10 @@ async function loadProducts(){
 
   try{
     const {data,error} = await db
-      .from("products")
-      .select(`
+       .from("products")
+       .select(`
         id,
         name,
-        description,
         category,
         unit,
         brand,
