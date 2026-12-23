@@ -664,36 +664,40 @@ function showModule(id) {
 } else if (key === 'websiteorders') {
     targetId = 'websiteOrders';
 }
+    
+    // Initialize China & Dubai BEFORE looking for its panel
+    if (key === 'chinadubai') {
+        if (typeof window.cwbInitChinaDubaiImport !== 'function') {
+            alert("Erreur : le module China & Dubai Import n'est pas chargé.");
+            return;
+        }
+
+        try {
+            window.cwbInitChinaDubaiImport();
+        } catch (error) {
+            console.error('CDI initialization error:', error);
+            alert('Erreur China & Dubai Import : ' + error.message);
+            return;
+        }
+    }
+
     const target = document.getElementById(targetId);
 
     if (!target) {
         console.error('C.W.B module not found:', targetId);
+        alert('Erreur : panneau China & Dubai introuvable.');
         return;
     }
-    
-// Hide all modules except dashboard header
-document.querySelectorAll('.card[id]').forEach(el => {
-    if (el.id !== 'dashboardStats') {
-        el.classList.add('hidden');
-    }
-});
-    target.classList.remove('hidden');
-  // Initialize China & Dubai after displaying its panel
-if (key === 'chinadubai') {
-    try {
-        const result = window.cwbInitChinaDubaiImport();
 
-        if (result && typeof result.catch === 'function') {
-            result.catch(function(error) {
-                console.error('CDI initialization error:', error);
-                alert('Erreur China & Dubai Import : ' + error.message);
-            });
+    // Hide all modules except dashboard header
+    document.querySelectorAll('.card[id]').forEach(el => {
+        if (el.id !== 'dashboardStats') {
+            el.classList.add('hidden');
         }
-    } catch (error) {
-        console.error('CDI initialization error:', error);
-        alert('Erreur China & Dubai Import : ' + error.message);
-    }
-}
+    });
+
+    target.classList.remove('hidden');
+
 
     // Load module data
     if (key === 'inventory') loadInventory();
