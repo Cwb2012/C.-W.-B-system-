@@ -112,10 +112,26 @@ footer{background:#080e19;color:#cbd5e1;text-align:center;padding:25px 15px;font
 footer strong{color:#fbbf24}
 
 /* PHOTO, VIDEO AND SHOP */
-.gallery-grid,.shop-grid{
+.gallery-grid{
 display:grid;
 grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
 gap:18px;
+}
+
+.shop-grid{
+display:flex;
+gap:18px;
+overflow-x:auto;
+scroll-behavior:smooth;
+scrollbar-width:none;
+}
+
+.shop-grid::-webkit-scrollbar{
+display:none;
+}
+
+.shop-grid .product-card{
+flex:0 0 260px;
 }
 .media-card,.product-card{
 background:white;border-radius:13px;overflow:hidden;
@@ -913,6 +929,27 @@ async function loadProducts(){
       card.append(info);
       container.append(card);
     });
+          // C.W.B automatic product carousel
+    if(container.dataset.carouselTimer){
+      clearInterval(Number(container.dataset.carouselTimer));
+    }
+
+    container.scrollLeft = 0;
+
+    if(products.length > 1){
+      const timer = setInterval(()=>{
+        const maxScroll =
+          container.scrollWidth - container.clientWidth;
+
+        if(container.scrollLeft >= maxScroll - 5){
+          container.scrollTo({left:0,behavior:"smooth"});
+        }else{
+          container.scrollBy({left:278,behavior:"smooth"});
+        }
+      },3000);
+
+      container.dataset.carouselTimer = timer;
+    }
 
   }catch(error){
     setStatus("shopStatus",showSupabaseError(tr("productError"),error));
