@@ -682,25 +682,26 @@ function showModule(id) {
         }
     }
 
-    const target = document.getElementById(targetId);
-  
-    // Initialize Mixing Paint Management
-    if (key === 'mixingpaint') {
-        if (typeof window.cwbMixingPaintInit !== 'function') {
-            alert("Erreur : le module Mixing Paint Management n'est pas chargé.");
-            return;
-        }
-
-        try {
-            window.cwbMixingPaintInit();
-            targetId = 'mixingpaint';
-        } catch (error) {
-            console.error('Mixing Paint initialization error:', error);
-            alert('Erreur Mixing Paint : ' + error.message);
-            return;
-        }
+// Initialize Mixing Paint Management
+if (key === 'mixingpaint') {
+    if (typeof window.cwbMixingPaintInit !== 'function') {
+        alert("Erreur : le module Mixing Paint Management n'est pas chargé.");
+        return;
     }
-    if (!target) {
+
+    try {
+        window.cwbMixingPaintInit();
+        targetId = 'mixingpaint';
+    } catch (error) {
+        console.error('Mixing Paint initialization error:', error);
+        alert('Erreur Mixing Paint : ' + error.message);
+        return;
+    }
+}
+
+const target = document.getElementById(targetId);
+
+if (!target) {
         console.error('C.W.B module not found:', targetId);
         alert('Erreur : panneau China & Dubai introuvable.');
         return;
