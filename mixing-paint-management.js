@@ -278,10 +278,10 @@
 
   async function savePreparation(andSend) {
     if (busy) return;
-    if (!isMixer()) {
-      notice('Seul le rôle Mixer peut créer ou modifier une préparation.', true);
-      return;
-    }
+    if (!isMixer() && !isCEO()) {
+  notice('Seuls le CEO et le Mixer peuvent créer ou modifier une préparation.', true);
+  return;
+}
 
     const colorCode = String($('mpColorCode').value || '').trim();
     const product = selectedProduct();
@@ -313,27 +313,22 @@
 
       let preparationId = editingPreparationId;
       if (preparationId) {
-        const { data, error } = await client
+                let updateQuery = client
           .from(TABLES.preparations)
           .update(payload)
           .eq('id', preparationId)
-          .eq('created_by', currentUser.id)
-          .eq('status', 'Draft')
+          .eq('status', 'Draft');
+
+        if (!isCEO()) {
+          updateQuery = updateQuery.eq('created_by', currentUser.id);
+        }
+
+        const { data, error } = await updateQuery
           .select('id')
           .maybeSingle();
+
         if (error) throw error;
-        if (!data) throw new Error('Modification refusée. Vérifiez que ce Draft vous appartient encore.');
-        preparationId = data.id;
-      } else {
-        payload.preparation_code = makePreparationCode();
-        payload.version = await nextVersion(colorCode);
-        payload.created_by = currentUser.id;
-        const { data, error } = await client
-          .from(TABLES.preparations)
-          .insert(payload)
-          .select('id')
-          .single();
-        if (error) throw error;
+        if (!data) throw new Error('Modification refusée. Vérifiez que ce Draft peut encore être modifié.');
         preparationId = data.id;
       }
 
@@ -397,9 +392,9 @@
         .eq('id', Number(id))
         .maybeSingle();
       if (error) throw error;
-      if (!data || data.status !== 'Draft' || data.created_by !== currentUser.id) {
-        throw new Error('Seuls vos propres Drafts peuvent être modifiés.');
-      }
+      if (!data || data.status !== 'Draft' || (!isCEO() && data.created_by !== currentUser.id)) {
+  throw new Error('Le Mixer ne peut modifier que ses propres Drafts. Le CEO peut modifier tous les Drafts.');
+}
       editingPreparationId = data.id;
       $('mpColorCode').value = data.color_code || '';
       $('mpSourceProduct').value = String(data.source_product_id || '');
@@ -435,11 +430,12 @@
     const rows = data || [];
     $('mpPreparationRows').innerHTML = rows.length ? rows.map((item) => {
       const isOwnerDraft = isMixer() && item.status === 'Draft' && item.created_by === currentUser.id;
-      const canSend = (isMixer() && isOwnerDraft) || (isCEO() && item.status === 'Draft');
-      const actions = [
-        isOwnerDraft ? '<button class="mp-btn secondary" type="button" data-action="edit" data-id="' + esc(item.id) + '">Edit</button>' : '',
-        canSend ? '<button class="mp-btn" type="button" data-action="send" data-id="' + esc(item.id) + '">Save and Send</button>' : ''
-      ].filter(Boolean).join(' ');
+const isEditableDraft = item.status === 'Draft' && (isOwnerDraft || isCEO());
+const canSend = isEditableDraft;
+const actions = [
+  isEditableDraft ? '<button class="mp-btn secondary" type="button" data-action="edit" data-id="' + esc(item.id) + '">Edit</button>' : '',
+  canSend ? '<button class="mp-btn" type="button" data-action="send" data-id="' + esc(item.id) + '">Save and Send</button>' : ''
+].filter(Boolean).join(' ');
       return '<tr>' +
         '<td>' + esc(item.preparation_code) + '</td>' +
         '<td>' + esc(item.color_code) + '</td>' +
@@ -504,7 +500,7 @@
     (async () => {
       try {
         await loadIdentity();
-        if (!isMixer()) $('mpPreparationPanel').style.display = 'none';
+        if (!isMixer() && !isCEO()) $('mpPreparationPanel').style.display = 'none';
         await loadAll();
       } catch (error) {
         notice('Initialisation Mixing Paint : ' + error.message, true);
