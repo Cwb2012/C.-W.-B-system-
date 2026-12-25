@@ -419,7 +419,8 @@
         .eq('id', Number(id))
         .maybeSingle();
       if (error) throw error;
-      if (!data || data.status !== 'Draft' || (!isCEO() && data.created_by !== currentUser.id)) {
+      if (!data || data.status !== 'Draft' ||
+    (!isCEO() && data.created_by !== currentUser.id)) {
   throw new Error('Le Mixer ne peut modifier que ses propres Drafts. Le CEO peut modifier tous les Drafts.');
 }
       editingPreparationId = data.id;
@@ -456,7 +457,8 @@
     const productNames = new Map(sourceProducts.map((product) => [String(product.id), product.name]));
     const rows = data || [];
     $('mpPreparationRows').innerHTML = rows.length ? rows.map((item) => {
-      const isOwnerDraft = isMixer() && item.status === 'Draft' && item.created_by === currentUser.id;
+      const canEdit = item.status === 'Draft' &&
+  (isCEO() || (isMixer() && item.created_by === currentUser.id));
 const isEditableDraft = item.status === 'Draft' && (isOwnerDraft || isCEO());
 const canSend = isEditableDraft;
 const actions = [
