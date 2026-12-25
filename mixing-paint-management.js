@@ -112,6 +112,16 @@
       <div id="mpMessage" style="display:none;padding:10px;border-radius:7px;margin-top:12px"></div>
       <p class="mp-muted">La préparation est enregistrée en Draft. Le stock Inventory est déduit uniquement lorsque Save and Send est confirmé et accepté par Supabase.</p>
 
+            <div class="mp-panel">
+        <h3 style="margin-top:0">Search Existing Paint</h3>
+        <p class="mp-muted">Vérifiez le stock existant avant de créer une nouvelle préparation.</p>
+        <div class="mp-actions" style="margin-top:6px">
+          <input id="mpPaintSearchCode" maxlength="80" placeholder="Code couleur, ex. 3R0" style="flex:1;min-width:150px">
+          <button class="mp-btn secondary" type="button" id="mpPaintSearchButton">Search</button>
+        </div>
+        <div id="mpPaintSearchResults" class="mp-muted" style="margin-top:10px"></div>
+      </div>
+
       <div id="mpPreparationPanel" class="mp-panel">
         <h3 id="mpFormTitle">Nouvelle préparation</h3>
         <div class="mp-grid">
@@ -166,6 +176,14 @@
     $('mpSaveDraft').addEventListener('click', () => savePreparation(false));
     $('mpSaveSend').addEventListener('click', () => savePreparation(true));
     $('mpRefresh').addEventListener('click', loadAll);
+         $('mpPaintSearchButton').addEventListener('click', () =>
+      searchExistingPaint($('mpPaintSearchCode').value, 'mpPaintSearchResults')
+    );
+    $('mpPaintSearchCode').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        searchExistingPaint($('mpPaintSearchCode').value, 'mpPaintSearchResults');
+      }
+    });
     $('mpSourceProduct').addEventListener('change', updateSourcePreview);
     $('mpPreparedQuantity').addEventListener('input', updateSourcePreview);
     $('mpPreparationRows').addEventListener('click', handlePreparationAction);
@@ -509,7 +527,62 @@ const actions = [
       '<tr><td>' + esc(dateTime(movement.created_at)) + '</td><td>' + esc(movement.movement_type) + '</td><td>' + esc(movement.batch && movement.batch.color_code ? movement.batch.color_code : '—') + '</td><td>' + qty(movement.quantity) + ' L</td><td>' + esc(movement.event_key) + '</td><td>' + esc(movement.notes || '') + '</td></tr>'
     ).join('') : '<tr><td colspan="6">Aucun mouvement enregistré.</td></tr>';
   }
+   
+  async function searchExistingPaint(colorCode, outputId) {
+    const code = String(colorCode || '').trim();
+    const output = $(outputId);
+    if (!output) return;
 
+    if (!code) {
+      output.textContent = 'Saisissez un code couleur.';
+      return;
+    }
+
+    output.textContent = 'Recherche en cours...';
+
+    try {
+      const { data, error } = await db()
+        .from(TABLES.batches)
+        .select('id,preparation_id,color_code,version,initial_quantity,remaining_quantity,unit,created_at')
+        .ilike('color_code', code)
+        .order('version', { ascending: false });
+
+      if (error) throw error;
+
+      const rows = data || [];
+      const available = rows.filter(
+        batch => number(batch.remaining_quantity) > 0
+      );
+
+      if (!rows.length) {
+        output.textContent = 'Aucun lot trouvé pour ' + code + '.';
+        return;
+      }
+
+      const tableRows = rows.map(batch =>
+        '<tr><td>' + esc(batch.color_code) +
+        '</td><td>V' + esc(batch.version) +
+        '</td><td>' + qty(batch.remaining_quantity) +
+        ' ' + esc(batch.unit) +
+        '</td><td>' +
+        (number(batch.remaining_quantity) > 0 ? 'Disponible' : 'Épuisé') +
+        '</td></tr>'
+      ).join('');
+
+      output.innerHTML =
+        '<strong>' + esc(code) + ' : ' +
+        qty(available.reduce((sum, batch) =>
+          sum + number(batch.remaining_quantity), 0)) +
+        ' L disponible(s)</strong>' +
+        '<div style="overflow-x:auto;margin-top:7px">' +
+        '<table style="width:100%;border-collapse:collapse">' +
+        '<thead><tr><th>Code</th><th>Version</th><th>Stock restant</th><th>Statut</th></tr></thead>' +
+        '<tbody>' + tableRows + '</tbody></table></div>';
+
+    } catch (error) {
+      output.textContent = 'Erreur de recherche : ' + error.message;
+    }
+  }
   async function loadAll() {
     if (!db()) return;
     try {
@@ -536,6 +609,7 @@ const actions = [
       }
     })();
   }
+     window.cwbSearchExistingPaint = searchExistingPaint;
 
   window.cwbMixingPaintInit = init;
 })();
