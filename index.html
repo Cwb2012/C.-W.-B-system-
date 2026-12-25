@@ -252,6 +252,13 @@
     <h3>Invoice Items</h3>
 
     <div id="saleItemsContainer">
+      <div>
+  <label>Stock Source</label>
+  <select class="sale-stock-source">
+    <option value="INVENTORY">Inventory</option>
+    <option value="MIXING">Mixing Paint</option>
+  </select>
+</div>
       <div class="sale-item-row form-grid">
         <div>
           <label>Item Type</label>
@@ -270,6 +277,12 @@
 
         <div>
           <label>Quantity</label>
+          <div class="sale-mixing-batch-wrap" style="display:none">
+  <label>Mixing Paint Batch</label>
+  <select class="sale-mixing-batch">
+    <option value="">Select Mixing Paint batch</option>
+  </select>
+</div>
           <input id="sale_quantity" class="sale-quantity" type="number" min="0.01" step="0.01" value="1" required>
         </div>
 
@@ -930,6 +943,51 @@ function populateSaleProductOptions(products) {
     if (selected) select.value = selected;
   });
 }
+  async function loadSaleMixingBatches() {
+  const { data: batches, error } = await supabaseClient
+    .from('cwb_mixing_stock_batches')
+    .select('id, preparation_id, color_code, version, remaining_quantity, unit')
+    .gt('remaining_quantity', 0)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    msg('salesMessage', 'Mixing Paint error: ' + error.message, true);
+    return;
+  }
+
+  const ids = [...new Set((batches || []).map(b => b.preparation_id))];
+  if (!ids.length) return;
+
+  const { data: preparations, error: prepError } = await supabaseClient
+    .from('cwb_mixing_preparations')
+    .select('id, source_product_id, status')
+    .in('id', ids)
+    .eq('status', 'Sent');
+
+  if (prepError) {
+    msg('salesMessage', 'Preparation error: ' + prepError.message, true);
+    return;
+  }
+
+  const prepMap = new Map((preparations || []).map(p => [p.id, p]));
+
+  document.querySelectorAll('.sale-mixing-batch').forEach(select => {
+    select.innerHTML = '<option value="">Select Mixing Paint batch</option>';
+
+    (batches || []).forEach(batch => {
+      const prep = prepMap.get(batch.preparation_id);
+      if (!prep) return;
+
+      const option = document.createElement('option');
+      option.value = batch.id;
+      option.dataset.sourceProductId = prep.source_product_id;
+      option.textContent = batch.color_code + ' V' + batch.version +
+        ' — ' + batch.remaining_quantity + ' ' + batch.unit;
+
+      select.appendChild(option);
+    });
+  });
+}
 
 async function loadInventory(){
 const b=document.getElementById('inventoryTableBody');
@@ -1125,6 +1183,16 @@ async function changeProductStock(productId, change) {
  // SALES - SUPABASE CONNECTED SECTION
 
 const salesForm = document.getElementById('salesForm');
+  const saleStockSource = document.querySelector('.sale-stock-source');
+
+if (saleStockSource) {
+  saleStockSource.addEventListener('change', () => {
+    document.querySelectorAll('.sale-mixing-batch-wrap').forEach(wrap => {
+      wrap.style.display = saleStockSource.value === 'MIXING' ? 'block' : 'none';
+    });
+    if (saleStockSource.value === 'MIXING') loadSaleMixingBatches();
+  });
+}
 
 // SALES INVOICE ITEM HELPERS
 
@@ -1215,6 +1283,9 @@ function addSaleItemRow() {
   newRow.querySelector('.sale-quantity').value = '1';
   newRow.querySelector('.sale-price-type').value = 'RETAIL';
   newRow.querySelector('.sale-amount').value = '';
+  
+newRow.querySelector('.sale-mixing-batch').value = '';
+newRow.querySelector('.sale-mixing-batch-wrap').style.display = 'none';
 
   const removeButton = document.createElement('button');
   removeButton.type = 'button';
@@ -1662,6 +1733,23 @@ if (salesForm) {
         const productId = productSelect.value.trim();
         const product = productSelect.selectedOptions[0]?.dataset.productName || '';
         const itemType = row.querySelector('.sale-item-type').value;
+                  const stockSource = document.querySelector('.sale-stock-source')?.value || 'INVENTORY';
+        const batchSelect = row.querySelector('.sale-mixing-batch');
+        const mixingBatchId =
+          itemType === 'PRODUCT' && stockSource === 'MIXING'
+            ? Number(batchSelect?.value)
+            : null;
+
+        if (itemType === 'PRODUCT' && stockSource === 'MIXING') {
+          if (!mixingBatchId) {
+            throw new Error('Please select a Mixing Paint batch on line ' + (index + 1) + '.');
+          }
+
+          const selectedBatch = batchSelect.selectedOptions[0];
+          if (Number(selectedBatch?.dataset.sourceProductId) !== Number(productId)) {
+            throw new Error('The selected Mixing Paint batch does not match the Inventory product on line ' + (index + 1) + '.');
+          }
+        }
         const quantity = Number(row.querySelector('.sale-quantity').value);
         const unitPrice = num(row.querySelector('.sale-amount').value);
 
@@ -1687,6 +1775,8 @@ if (salesForm) {
         return {
           product,
           productId,
+                    mixingBatchId,
+          priceType: row.querySelector('.sale-price-type').value,
           itemType,
           quantity,
           unitPrice,
@@ -1710,52 +1800,27 @@ if (salesForm) {
         throw new Error('This invoice number already exists.');
       }
 
-      // Add product quantities together before changing stock.
-      const stockTotals = new Map();
-
-      items.forEach(item => {
-  if (item.itemType === 'PRODUCT') {
-    stockTotals.set(
-      item.productId,
-      (stockTotals.get(item.productId) || 0) + item.quantity
-    );
-  }
-});
-      // Reduce stock for products only. Services do not affect stock.
-      for (const [productId, quantity] of stockTotals) {
-        const result = await changeProductStock(productId, -quantity);
-        if (!result || !result.tracked) {
-          throw new Error(
-            'Product ID "' + productId +
-            '" was not found in Inventory. No invoice was saved.'
-          );
-        }
-
-        stockChangesApplied.push({
-          productId: productId,
-          quantity
+            // Save invoice and deduct the correct stock atomically.
+      const { data: saveResult, error: saveError } =
+        await supabaseClient.rpc('cwb_create_sales_atomic', {
+          p_items: items.map(item => ({
+            product_name: item.product,
+            product_id: item.productId || null,
+            item_type: item.itemType,
+            quantity: item.quantity,
+            unit_price: item.unitPrice,
+            total_amount: item.total,
+            mixing_batch_id: item.mixingBatchId,
+            price_type: item.priceType
+          })),
+          p_customer: customer,
+          p_invoice: invoice,
+          p_payment: payment,
+          p_created_at: new Date(date + 'T12:00:00').toISOString()
         });
-      }
 
-      // Save all invoice lines using the same invoice number.
-      const saleRecords = items.map(item => ({
-        Customer_name: customer,
-        Product_name: item.product,
-        product_id: item.productId,
-        Product: item.itemType,
-        quantity: item.quantity,
-        Selling_price: item.unitPrice,
-        Total_amount: item.total,
-        Payment_status: payment,
-        Invoice_number: invoice,
-        created_at: new Date(date + 'T12:00:00').toISOString()
-      }));
+      if (saveError) throw saveError;
 
-      const { error: insertError } = await supabaseClient
-        .from('sales')
-        .insert(saleRecords);
-
-      if (insertError) throw insertError;
 
       // The database confirmed the insert.
       saleSaved = true;
@@ -1770,6 +1835,9 @@ if (salesForm) {
 
       // Reset the form and keep only the first item row.
       salesForm.reset();
+      document.querySelectorAll('.sale-mixing-batch-wrap').forEach(wrap => {
+  wrap.style.display = 'none';
+});
 
       const container = document.getElementById('saleItemsContainer');
       const allRows = container.querySelectorAll('.sale-item-row');
@@ -1840,31 +1908,39 @@ function renderSales() {
   }).join('');
 }
 
-// DELETE SALE — SUPABASE RLS MUST AUTHORIZE THE CEO
 async function deleteSale(id) {
-  if (id === undefined || id === null) { msg('salesMessage', 'Sale ID is missing.', true); return; }
-  if (!confirm('Are you sure you want to delete this sale?')) return;
-  try {
-    const saleToDelete = sales.find(item => String(item.id) === String(id));
-    if (!saleToDelete) throw new Error('Sale not found. Refresh the Sales table and try again.');
-    const quantity = num(saleToDelete.quantity) || 1;
-    let stockRestored = false;
-    if (saleToDelete.itemType === 'PRODUCT') {
-      const restored = await changeProductStock(saleToDelete.productId, quantity);
-      if (!restored.tracked) throw new Error('The product is no longer present in Inventory; sale was not deleted.');
-      stockRestored = true;
-    }
-    const { error } = await supabaseClient.from('sales').delete().eq('id', id);
-    if (error) {
-      if (stockRestored) { try { await changeProductStock(saleToDelete.productId, -quantity); } catch (rollbackError) { console.error('Stock rollback failed after delete error:', rollbackError); } }
-      throw error;
-    }
-    await loadSales(); await loadInventory();
-    const legacyNote = !saleToDelete.itemType ? ' This is an older sale without a saved Product/Service type; stock was not changed.' : '';
-    msg('salesMessage', 'Sale deleted successfully.' + (stockRestored ? ' Inventory restored by ' + quantity + '.' : '') + legacyNote);
-  } catch (error) { msg('salesMessage', 'Deletion failed. Only an authorized CEO can delete sales. ' + error.message, true); }
-}
+  if (id === undefined || id === null) {
+    msg('salesMessage', 'Sale ID is missing.', true);
+    return;
+  }
 
+  if (!confirm('Are you sure you want to delete this sale?')) return;
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      'cwb_delete_sale_atomic',
+      { p_sale_id: id }
+    );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error('Sale deletion was not confirmed.');
+    }
+
+    await loadSales();
+    await loadInventory();
+    await loadSaleMixingBatches();
+
+    msg('salesMessage', 'Sale deleted successfully. The correct stock has been restored.');
+
+  } catch (error) {
+    msg(
+      'salesMessage',
+      'Deletion failed. Only an authorized CEO can delete sales. ' + error.message,
+      true
+    );
+  }
+}
 window.deleteSale = deleteSale;
 
 // OPEN AND GENERATE A PROFESSIONAL MULTI-ITEM SALES INVOICE
