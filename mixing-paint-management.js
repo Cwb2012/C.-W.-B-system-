@@ -311,9 +311,11 @@
         status: 'Draft'
       };
 
-      let preparationId = editingPreparationId;
+            let preparationId = editingPreparationId;
+
       if (preparationId) {
-                let updateQuery = client
+        // Modifier un brouillon existant
+        let updateQuery = client
           .from(TABLES.preparations)
           .update(payload)
           .eq('id', preparationId)
@@ -328,7 +330,34 @@
           .maybeSingle();
 
         if (error) throw error;
-        if (!data) throw new Error('Modification refusée. Vérifiez que ce Draft peut encore être modifié.');
+
+        if (!data) {
+          throw new Error('Modification refusée. Vérifiez que ce Draft peut encore être modifié.');
+        }
+
+        preparationId = data.id;
+
+      } else {
+        // Créer un nouveau brouillon dans Supabase
+        const newPreparation = {
+          ...payload,
+          preparation_code: makePreparationCode(),
+          version: 1,
+          created_by: currentUser.id
+        };
+
+        const { data, error } = await client
+          .from(TABLES.preparations)
+          .insert(newPreparation)
+          .select('id')
+          .single();
+
+        if (error) throw error;
+
+        if (!data) {
+          throw new Error('Supabase n’a pas confirmé la création du Draft.');
+        }
+
         preparationId = data.id;
       }
 
