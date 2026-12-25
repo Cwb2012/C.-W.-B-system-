@@ -1853,7 +1853,7 @@ if (salesForm) {
 
       await loadSales();
       await loadInventory();
-
+      await loadSaleMixingBatches();
       msg(
         'salesMessage',
         'Invoice saved successfully: ' + invoice +
@@ -1863,27 +1863,7 @@ if (salesForm) {
 
     } catch (error) {
 
-      // Restore stock if the invoice was not saved.
-      if (!saleSaved) {
-        for (const change of stockChangesApplied.reverse()) {
-          try {
-            await changeProductStock(change.productId, change.quantity);
-          } catch (restoreError) {
-            console.error(
-              'Stock restoration failed for ' + change.productId,
-              restoreError
-            );
-
-            msg(
-              'salesMessage',
-              'IMPORTANT: Stock restoration failed for ' +
-              change.productId + '. Please check Inventory manually.',
-              true
-            );
-          }
-        }
-      }
-
+      
       msg(
         'salesMessage',
         'Could not save invoice: ' + error.message,
