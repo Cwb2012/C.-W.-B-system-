@@ -248,6 +248,15 @@
         <input id="sale_date" type="date">
       </div>
     </div>
+    <div class="card" style="margin:12px 0;padding:12px;border:1px solid #cbd5e1;border-radius:10px">
+  <h3 style="margin-top:0">Search Existing Paint</h3>
+  <p style="font-size:13px;color:#64748b">Vérifiez si le code couleur demandé est déjà disponible avant de demander une nouvelle préparation.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="salePaintSearchCode" type="text" maxlength="80" placeholder="Ex. 3R0" style="flex:1;min-width:150px">
+    <button class="btn secondary" type="button" onclick="window.cwbSearchExistingPaint(document.getElementById('salePaintSearchCode').value,'salePaintSearchResults')">Search</button>
+  </div>
+  <div id="salePaintSearchResults" style="margin-top:10px;font-size:13px"></div>
+</div>
 
     <h3>Invoice Items</h3>
 
