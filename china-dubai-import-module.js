@@ -3457,12 +3457,7 @@ function buildCDIInterface() {
 </select>
 <input type="file" id="cdiDocumentFile" accept=".pdf,image/*">
 <button type="button" data-action="upload-document">ARCHIVER LE DOCUMENT</button>
-    <select id="cdiDocumentSupplier">
-      <option value="">Document général de l'expédition</option>
-    </select>
-    <input type="file" id="cdiDocumentFile">
-    <button type="button" data-action="upload-document">ARCHIVER DOCUMENT</button>
-
+    
     <label>Ajouter des photos des marchandises</label>
     <input type="file" id="cdiPhotoFiles" accept="image/*" multiple>
     <button type="button" data-action="upload-photos">ARCHIVER PHOTOS</button>
