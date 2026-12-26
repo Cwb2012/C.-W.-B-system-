@@ -504,7 +504,8 @@ const CONFIRM_RPC = 'cwb_mixing_confirm_preparation';
     const id = button.getAttribute('data-id');
     const action = button.getAttribute('data-action');
     if (action === 'send') await sendExistingPreparation(id);
-    if (action === 'edit') await editPreparation(id);
+if (action === 'confirm') await confirmExistingPreparation(id);
+if (action === 'edit') await editPreparation(id);
   }
 
   async function loadPreparations() {
