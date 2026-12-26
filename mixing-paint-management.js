@@ -536,7 +536,13 @@ const actions = [
         '<td>' + esc(item.version) + '</td>' +
         '<td>' + qty(item.prepared_quantity) + ' ' + esc(item.prepared_unit) + '</td>' +
         '<td>' + esc(productNames.get(String(item.source_product_id)) || ('Product #' + item.source_product_id)) + '<br><span class="mp-muted">Déduction : ' + qty(item.source_quantity_deducted) + ' ' + esc(item.source_unit) + '</span></td>' +
-        '<td><span class="mp-chip">' + esc(item.status) + '</span></td>' +
+        '<td><span class="mp-chip">' + esc(
+  item.status === 'Draft' ? 'Brouillon' :
+  item.status === 'AwaitingConfirmation' ? 'En attente de réception' :
+  item.status === 'Received' ? 'Réception confirmée' :
+  item.status === 'Sent' ? 'Envoyée (ancienne confirmation)' :
+  item.status
+) + '</span></td>' +
         '<td>' + esc(dateTime(item.created_at)) + '</td>' +
         '<td>' + (actions || '—') + '</td>' +
       '</tr>';
