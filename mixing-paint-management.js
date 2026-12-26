@@ -12,8 +12,7 @@
     batches: 'cwb_mixing_stock_batches',
     movements: 'cwb_mixing_stock_movements'
   };
-
-  const SEND_RPC = 'cwb_mixing_send_preparation';
+const CONFIRM_RPC = 'cwb_mixing_confirm_preparation';
   const MIXER_ROLE_ID = 24;
   const CEO_ROLE_ID = 1;
 
@@ -209,15 +208,18 @@
   function isMixer() { return currentRoleId === MIXER_ROLE_ID; }
   function isCEO() { return currentRoleId === CEO_ROLE_ID; }
 
-  async function loadProducts() {
+    async function loadProducts() {
     const client = db();
     const { data, error } = await client
       .from(TABLES.products)
-      .select('id,name,quantity,unit,capacity_litre,Supplier,supplier_reference,cwb_product_code,cwb_color_group,brand')
+      .select('id,name,quantity,unit,capacity_litre,Supplier,supplier_reference,cwb_product_code,cwb_color_group,brand,is_mixing_base')
+      .eq('is_mixing_base', true)
       .order('name', { ascending: true });
+
     if (error) throw error;
 
     sourceProducts = (data || []).filter((product) => {
+      if (!String(product.cwb_product_code || '').trim()) return false;
       if (product.unit === 'Litre') return true;
       if (product.unit === 'Gallon') return number(product.capacity_litre) > 0;
       return false;
@@ -242,9 +244,9 @@
 
   function calculateSourceDeduction(product, preparedLitres) {
     if (!product || preparedLitres <= 0) return 0;
-    if (product.unit === 'Litre') return Math.round(preparedLitres * 1000) / 1000;
+    if (product.unit === 'Litre') return preparedLitres;
     if (product.unit === 'Gallon' && number(product.capacity_litre) > 0) {
-      return Math.round((preparedLitres / number(product.capacity_litre)) * 1000) / 1000;
+      return preparedLitres / number(product.capacity_litre);
     }
     throw new Error('Le produit source doit être en Litre ou Gallon avec une capacité en litres valide.');
   }
@@ -380,11 +382,11 @@
       editingPreparationId = preparationId;
       if (andSend) {
         const confirmed = confirm(
-          'Confirmer Save and Send ?\n\n' +
-          'Code : ' + colorCode + '\n' +
-          'Quantité finale : ' + qty(preparedQuantity) + ' L\n' +
-          'Déduction estimée : ' + qty(sourceDeduction) + ' ' + product.unit + '\n\n' +
-          'Cette action déduira le stock Inventory et créera le stock Mixing Paint.'
+          'Confirmer Send to Sales ?\n\n' +
+'Code : ' + colorCode + '\n' +
+'Quantité finale : ' + qty(preparedQuantity) + ' L\n' +
+'Quantité source à réserver : ' + qty(sourceDeduction) + ' ' + product.unit + '\n\n' +
+'Le stock Inventory ne sera pas encore déduit. La préparation sera envoyée aux ventes pour confirmation de réception.'
         );
         if (!confirmed) {
           notice('Draft enregistré. Aucune déduction de stock effectuée.');
