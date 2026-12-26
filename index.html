@@ -988,10 +988,11 @@ function populateSaleProductOptions(products) {
       if (!prep) return;
 
       const option = document.createElement('option');
-      option.value = batch.id;
-      option.dataset.sourceProductId = prep.source_product_id;
-      option.textContent = batch.color_code + ' V' + batch.version +
-        ' — ' + batch.remaining_quantity + ' ' + batch.unit;
+option.value = batch.id;
+option.dataset.sourceProductId = prep.source_product_id;
+option.dataset.colorCode = batch.color_code;
+option.textContent = batch.color_code + ' V' + batch.version +
+  ' — ' + batch.remaining_quantity + ' ' + batch.unit;
 
       select.appendChild(option);
     });
