@@ -483,7 +483,7 @@ const isEditableDraft = canEdit;
 const canSend = isEditableDraft;
 const actions = [
   isEditableDraft ? '<button class="mp-btn secondary" type="button" data-action="edit" data-id="' + esc(item.id) + '">Edit</button>' : '',
-  canSend ? '<button class="mp-btn" type="button" data-action="send" data-id="' + esc(item.id) + '">Save and Send</button>' : ''
+  canSend ? '<button class="mp-btn" type="button" data-action="send" data-id="' + esc(item.id) + '">Send to Sales</button>' : ''
 ].filter(Boolean).join(' ');
       return '<tr>' +
         '<td>' + esc(item.preparation_code) + '</td>' +
