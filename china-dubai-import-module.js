@@ -3717,6 +3717,7 @@ function renderCalculation() {
         <p>Total documents : <strong>${cdiFormat(landed.total_document_usd)} USD</strong></p>
         <p>Droits et taxes OBR : <strong>${cdiFormat(landed.total_obr_taxes_bif)} BIF</strong></p>
         <p>Autres frais communs : <strong>${cdiFormat(landed.total_common_expenses_usd)} USD</strong></p>
+        <p>Base douanière OBR (hors coût de revient) : <strong>${cdiFormat(landed.total_obr_customs_value_bif)} BIF</strong></p>
         <h3>Coût total : ${cdiFormat(landed.total_landed_usd)} USD</h3>
         <h3>Équivalent : ${cdiFormat(landed.total_landed_bif)} BIF</h3>
         <hr>
