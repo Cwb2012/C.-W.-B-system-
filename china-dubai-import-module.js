@@ -399,14 +399,16 @@ function getShipmentExchangeRates() {
   }
 
   const hasObrCustomsValue = items.some(
-    item => safeNumber(item.obr_customs_value) > 0
-  );
+  item =>
+    safeNumber(item.obr_customs_value) > 0 &&
+    item.obr_customs_currency !== 'BIF'
+);
 
-  if (hasObrCustomsValue && obrUsdToBif <= 0) {
-    throw new Error(
-      'Veuillez entrer le taux officiel USD/BIF indiqué par l’OBR.'
-    );
-  }
+if (hasObrCustomsValue && obrUsdToBif <= 0) {
+  throw new Error(
+    'Veuillez entrer le taux officiel USD/BIF indiqué par l’OBR.'
+  );
+}
 
   return {
     usd_to_bif: usdToBif,
