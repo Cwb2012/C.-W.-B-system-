@@ -422,7 +422,7 @@ const CONFIRM_RPC = 'cwb_mixing_confirm_preparation';
       const { data, error } = await db().rpc(SEND_RPC, { p_preparation_id: Number(id) });
       if (error) throw error;
       if (!data || data.success !== true) throw new Error('Envoi non confirmé par Supabase.');
-      notice(data.already_sent ? 'Préparation déjà envoyée : aucune nouvelle déduction.' : 'Préparation envoyée avec succès.');
+      notice(data.already_reserved ? 'Cette préparation est déjà en attente de confirmation.' : 'Préparation envoyée aux ventes. En attente de confirmation de réception.');
       await loadAll();
     } catch (error) {
       notice('Impossible d’envoyer la préparation : ' + error.message, true);
