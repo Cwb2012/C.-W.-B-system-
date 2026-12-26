@@ -864,6 +864,12 @@ function calculateShipmentLandedCosts() {
   }
 
   const rates = getShipmentExchangeRates();
+   const totalObrCustomsValueBIF = items.reduce(
+  function (sum, item) {
+    return sum + calculateObrCustomsValueBIF(item, rates);
+  },
+  0
+);
 
   items.forEach(function (item) {
     calculateItemQuantities(item);
@@ -937,6 +943,7 @@ const obrShares = allocateCommonExpenses(
     total_transport_usd: transport.transport_usd,
 total_document_usd: documents.document_usd,
 total_obr_taxes_bif: obrTaxesBIF,
+total_obr_customs_value_bif: roundMoney(totalObrCustomsValueBIF),
 total_obr_taxes_usd: obrTaxesUSD,
 total_common_expenses_usd: common.other_expenses_usd,
 
