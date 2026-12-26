@@ -109,7 +109,7 @@ const CONFIRM_RPC = 'cwb_mixing_confirm_preparation';
       </div>
 
       <div id="mpMessage" style="display:none;padding:10px;border-radius:7px;margin-top:12px"></div>
-      <p class="mp-muted">La préparation est enregistrée en Draft. Le stock Inventory est déduit uniquement lorsque Save and Send est confirmé et accepté par Supabase.</p>
+      <p class="mp-muted">La préparation est enregistrée en Draft. Send to Sales réserve les quantités sources sans déduire le stock Inventory. La déduction intervient uniquement après confirmation de réception par Sales ou le CEO.</p>
 
             <div class="mp-panel">
         <h3 style="margin-top:0">Search Existing Paint</h3>
