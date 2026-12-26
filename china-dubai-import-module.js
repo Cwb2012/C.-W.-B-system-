@@ -2344,12 +2344,14 @@ function buildUI() {
       <label class="cdi-field">
         <span>Type de document</span>
         <select id="cdiDocumentType">
-          <option value="Supplier invoice">Facture fournisseur</option>
-          <option value="Customs document">Document douanier</option>
-          <option value="Transport document">Document de transport</option>
-          <option value="Payment receipt">Preuve de paiement</option>
-          <option value="Other">Autre document</option>
-        </select>
+  <option value="Proforma Invoice">Proforma Invoice — Facture proforma</option>
+  <option value="Packing List">Packing List — Liste de colisage</option>
+  <option value="OBR Declaration">OBR Declaration — Déclaration douanière</option>
+  <option value="Transport Document">Transport Document — Document de transport</option>
+  <option value="Supplier Invoice">Supplier Invoice — Facture fournisseur définitive</option>
+  <option value="Payment Receipt">Payment Receipt — Preuve de paiement</option>
+  <option value="Other Import Document">Other — Autre document d’importation</option>
+</select>
       </label>
       <label class="cdi-field">
         <span>Fournisseur concerné (facultatif)</span>
@@ -3440,7 +3442,21 @@ function buildCDIInterface() {
     <h3>6. Documents et photos</h3>
     <p>Les documents peuvent être ajoutés après l'enregistrement de l'expédition.</p>
 
-    <label>Archiver une facture fournisseur ou un document</label>
+    <label>Type de document à archiver</label>
+<select id="cdiDocumentType">
+  <option value="Proforma Invoice">Proforma Invoice — Facture fournisseur</option>
+  <option value="Packing List">Packing List — Liste de colisage</option>
+  <option value="OBR Declaration">OBR Declaration — Déclaration douanière</option>
+  <option value="Transport Document">Transport Document — Document de transport</option>
+  <option value="Other Import Document">Autre document d'importation</option>
+</select>
+
+<label>Fournisseur concerné (facultatif)</label>
+<select id="cdiDocumentSupplier">
+  <option value="">Document général de l'expédition</option>
+</select>
+<input type="file" id="cdiDocumentFile" accept=".pdf,image/*">
+<button type="button" data-action="upload-document">ARCHIVER LE DOCUMENT</button>
     <select id="cdiDocumentSupplier">
       <option value="">Document général de l'expédition</option>
     </select>
@@ -3991,8 +4007,8 @@ if (action === 'load') {
       }
 
       const supplierId = val('cdiDocumentSupplier') || null;
-      const document = await uploadShipmentDocument(file, 'Supplier Invoice / Document', supplierId);
-
+const documentType = val('cdiDocumentType') || 'Other Import Document';
+const document = await uploadShipmentDocument(file, documentType, supplierId);
       if (document) {
         const result = await loadShipment(currentShipmentId);
         if (result) renderDocuments(result.documents);
