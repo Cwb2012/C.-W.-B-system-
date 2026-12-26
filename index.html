@@ -1739,26 +1739,25 @@ if (salesForm) {
 }
 
         const items = rows.map((row, index) => {
-        const productSelect = row.querySelector('.sale-product');
-        const productId = productSelect.value.trim();
-        const product = productSelect.selectedOptions[0]?.dataset.productName || '';
+                const productSelect = row.querySelector('.sale-product');
         const itemType = row.querySelector('.sale-item-type').value;
-                  const stockSource = document.querySelector('.sale-stock-source')?.value || 'INVENTORY';
+        const stockSource = document.querySelector('.sale-stock-source')?.value || 'INVENTORY';
         const batchSelect = row.querySelector('.sale-mixing-batch');
-        const mixingBatchId =
-          itemType === 'PRODUCT' && stockSource === 'MIXING'
-            ? Number(batchSelect?.value)
-            : null;
 
-        if (itemType === 'PRODUCT' && stockSource === 'MIXING') {
-          if (!mixingBatchId) {
-            throw new Error('Please select a Mixing Paint batch on line ' + (index + 1) + '.');
-          }
+        const isMixingSale = itemType === 'PRODUCT' && stockSource === 'MIXING';
+        const selectedBatch = isMixingSale ? batchSelect?.selectedOptions[0] : null;
 
-          const selectedBatch = batchSelect.selectedOptions[0];
-          if (Number(selectedBatch?.dataset.sourceProductId) !== Number(productId)) {
-            throw new Error('The selected Mixing Paint batch does not match the Inventory product on line ' + (index + 1) + '.');
-          }
+        const productId = isMixingSale ? '' : productSelect.value.trim();
+        const product = isMixingSale
+          ? (selectedBatch?.dataset.colorCode || '')
+          : (productSelect.selectedOptions[0]?.dataset.productName || '');
+
+        const mixingBatchId = isMixingSale
+          ? Number(batchSelect?.value)
+          : null;
+
+        if (isMixingSale && !mixingBatchId) {
+          throw new Error('Please select a Mixing Paint batch on line ' + (index + 1) + '.');
         }
         const quantity = Number(row.querySelector('.sale-quantity').value);
         const unitPrice = num(row.querySelector('.sale-amount').value);
