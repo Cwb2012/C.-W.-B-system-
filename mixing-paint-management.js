@@ -207,6 +207,9 @@ const CONFIRM_RPC = 'cwb_mixing_confirm_preparation';
 
   function isMixer() { return currentRoleId === MIXER_ROLE_ID; }
   function isCEO() { return currentRoleId === CEO_ROLE_ID; }
+  function canConfirmReceipt() {
+  return [1, 2].includes(currentRoleId);
+}
 
     async function loadProducts() {
     const client = db();
