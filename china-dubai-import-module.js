@@ -1074,17 +1074,22 @@ async function saveShipment() {
     }
 
     const shipmentPayload = {
-      source_country: val('cdiSourceCountry') || 'China',
-      shipment_date: val('cdiShipmentDate') || null,
-      shipment_reference: val('cdiShipmentReference'),
-      notes: val('cdiShipmentNotes'),
-      usd_to_bif_rate: rates.usd_to_bif,
-      rmb_to_usd_rate: rates.rmb_to_usd,
-      transport_rate_usd_per_cbm: nval('cdiTransportRate'),
-      document_fee_usd: nval('cdiDocFee'),
-      obr_total_taxes_bif: nval('cdiObrTotalTaxes')
-    };
+  source_country: val('cdiSourceCountry') || 'China',
+  shipment_date: val('cdiShipmentDate') || null,
+  shipment_reference: val('cdiShipmentReference'),
+  notes: val('cdiShipmentNotes'),
 
+  usd_to_bif_rate: rates.usd_to_bif,
+  cwb_rate_date: val('cdiCwbRateDate') || null,
+
+  obr_usd_to_bif_rate: nval('cdiObrUsdRate') || null,
+  obr_rate_date: val('cdiObrRateDate') || null,
+
+  rmb_to_usd_rate: rates.rmb_to_usd,
+  transport_rate_usd_per_cbm: nval('cdiTransportRate'),
+  document_fee_usd: nval('cdiDocFee'),
+  obr_total_taxes_bif: nval('cdiObrTotalTaxes')
+};
     let shipment;
 
     if (isEditing) {
