@@ -971,7 +971,7 @@ function populateSaleProductOptions(products) {
     .from('cwb_mixing_preparations')
     .select('id, source_product_id, status')
     .in('id', ids)
-    .eq('status', 'Sent');
+    .in('status', ['Sent', 'Received']);
 
   if (prepError) {
     msg('salesMessage', 'Preparation error: ' + prepError.message, true);
