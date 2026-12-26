@@ -1673,6 +1673,9 @@ async function loadShipment(shipmentId) {
       addCost(row);
     });
     const usdRate = document.getElementById('cdiUsdRate');
+    const cwbDate = document.getElementById('cdiCwbRateDate');
+    const obrRate = document.getElementById('cdiObrUsdRate');
+    const obrDate = document.getElementById('cdiObrRateDate');
     const rmbRate = document.getElementById('cdiRmbRate');
     const transportRate = document.getElementById('cdiTransportRate');
     const documentFee = document.getElementById('cdiDocFee');
@@ -1680,6 +1683,9 @@ async function loadShipment(shipmentId) {
 
     if (usdRate) usdRate.value = shipment.usd_to_bif_rate || '';
     if (rmbRate) {
+    if (cwbDate) cwbDate.value = shipment.cwb_rate_date || '';
+    if (obrRate) obrRate.value = shipment.obr_usd_to_bif_rate || '';
+    if (obrDate) obrDate.value = shipment.obr_rate_date || '';
   const savedRate = Number(shipment.rmb_to_usd_rate);
   rmbRate.value = savedRate > 0
     ? (1 / savedRate).toFixed(6)
