@@ -3283,8 +3283,17 @@ function buildCDIInterface() {
 
       <h3>2. Taux et transport</h3>
 
-      <label>Taux USD vers BIF</label>
-      <input type="number" id="cdiUsdRate" min="0" step="any" placeholder="Exemple : 2900">
+      <label>Taux C.W.B — marché parallèle (1 USD en BIF)</label>
+<input type="number" id="cdiUsdRate" min="0" step="any" placeholder="Exemple : 6000">
+
+<label>Date du taux C.W.B</label>
+<input type="date" id="cdiCwbRateDate">
+
+<label>Taux officiel OBR (1 USD en BIF)</label>
+<input type="number" id="cdiObrUsdRate" min="0" step="any" placeholder="Taux indiqué sur la déclaration OBR">
+
+<label>Date du taux OBR</label>
+<input type="date" id="cdiObrRateDate">
 
       <label>1 USD = RMB</label>
 <input type="number" id="cdiRmbRate" min="0" step="any" placeholder="Saisir le taux actuel">🏢 
