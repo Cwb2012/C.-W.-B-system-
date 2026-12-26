@@ -477,7 +477,7 @@
     $('mpPreparationRows').innerHTML = rows.length ? rows.map((item) => {
       const canEdit = item.status === 'Draft' &&
   (isCEO() || (isMixer() && item.created_by === currentUser.id));
-const isEditableDraft = item.status === 'Draft' && (isOwnerDraft || isCEO());
+const isEditableDraft = canEdit;
 const canSend = isEditableDraft;
 const actions = [
   isEditableDraft ? '<button class="mp-btn secondary" type="button" data-action="edit" data-id="' + esc(item.id) + '">Edit</button>' : '',
