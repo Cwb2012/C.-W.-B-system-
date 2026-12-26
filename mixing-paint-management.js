@@ -399,7 +399,7 @@ const CONFIRM_RPC = 'cwb_mixing_confirm_preparation';
         if (sendError) throw sendError;
         if (!sent || sent.success !== true) throw new Error('Supabase n’a pas confirmé l’envoi de la préparation.');
         clearForm();
-                notice(sent.already_sent ? 'Cette préparation avait déjà été envoyée. Aucun second prélèvement.' : 'Préparation envoyée. Inventory et Mixing Paint Stock ont été mis à jour.');
+                notice(sent.already_reserved ? 'Cette préparation est déjà en attente de confirmation.' : 'Préparation envoyée aux ventes. Le stock Inventory reste inchangé jusqu’à la confirmation de réception.');
       } else {
         clearForm();
         notice('Draft enregistré. Le stock Inventory n’a pas été modifié.');
