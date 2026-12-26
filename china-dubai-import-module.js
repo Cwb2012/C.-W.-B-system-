@@ -373,9 +373,11 @@ function calculateShipmentVolumes() {
   };
 }
 
+
 function getShipmentExchangeRates() {
   const usdToBif = nval('cdiUsdRate');
   const rmbPerUsd = nval('cdiRmbRate');
+  const obrUsdToBif = nval('cdiObrUsdRate');
 
   if (usdToBif <= 0) {
     throw new Error(
@@ -384,18 +386,32 @@ function getShipmentExchangeRates() {
   }
 
   const rmbIsUsed =
-    items.some(item => item.purchase_currency === 'RMB') ||
+    items.some(item =>
+      item.purchase_currency === 'RMB' ||
+      item.obr_customs_currency === 'RMB'
+    ) ||
     costs.some(cost => cost.currency === 'RMB');
 
   if (rmbIsUsed && rmbPerUsd <= 0) {
     throw new Error(
-      'Ce dossier contient un achat en RMB. Veuillez entrer le nombre de RMB pour 1 USD.'
+      'Ce dossier contient un montant en RMB. Veuillez entrer le nombre de RMB pour 1 USD.'
+    );
+  }
+
+  const hasObrCustomsValue = items.some(
+    item => safeNumber(item.obr_customs_value) > 0
+  );
+
+  if (hasObrCustomsValue && obrUsdToBif <= 0) {
+    throw new Error(
+      'Veuillez entrer le taux officiel USD/BIF indiqué par l’OBR.'
     );
   }
 
   return {
     usd_to_bif: usdToBif,
-    rmb_to_usd: rmbPerUsd > 0 ? 1 / rmbPerUsd : 0
+    rmb_to_usd: rmbPerUsd > 0 ? 1 / rmbPerUsd : 0,
+    obr_usd_to_bif: obrUsdToBif
   };
 }
 
