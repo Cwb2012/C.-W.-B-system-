@@ -134,7 +134,7 @@ const CONFIRM_RPC = 'cwb_mixing_confirm_preparation';
         <div class="mp-actions">
           <button class="mp-btn secondary" type="button" id="mpClear">New / Clear</button>
           <button class="mp-btn secondary" type="button" id="mpSaveDraft">Save Draft</button>
-          <button class="mp-btn" type="button" id="mpSaveSend">Save and Send</button>
+          <button class="mp-btn" type="button" id="mpSaveSend">Send to Sales</button>
         </div>
         <p class="mp-muted">Le champ quantité correspond à la quantité finale prête à vendre. Aucun suivi gramme par gramme des ingrédients n'est demandé.</p>
       </div>
