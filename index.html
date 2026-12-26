@@ -1716,7 +1716,8 @@ if (salesForm) {
   const productId = row.querySelector('.sale-product').value;
   const quantity = num(row.querySelector('.sale-quantity').value);
 
-  if (itemType === 'PRODUCT' && priceType === 'WHOLESALE') {
+  if (itemType === 'PRODUCT' && priceType === 'WHOLESALE' &&
+    (document.querySelector('.sale-stock-source')?.value || 'INVENTORY') !== 'MIXING') {
     const { data, error } = await supabaseClient
       .from('products')
       .select('minimum_wholesale_quantity')
