@@ -3444,11 +3444,13 @@ function buildCDIInterface() {
 
     <label>Type de document à archiver</label>
 <select id="cdiDocumentType">
-  <option value="Proforma Invoice">Proforma Invoice — Facture fournisseur</option>
+  <option value="Proforma Invoice">Proforma Invoice — Facture proforma</option>
   <option value="Packing List">Packing List — Liste de colisage</option>
   <option value="OBR Declaration">OBR Declaration — Déclaration douanière</option>
   <option value="Transport Document">Transport Document — Document de transport</option>
-  <option value="Other Import Document">Autre document d'importation</option>
+  <option value="Supplier Invoice">Supplier Invoice — Facture fournisseur définitive</option>
+  <option value="Payment Receipt">Payment Receipt — Preuve de paiement</option>
+  <option value="Other Import Document">Other — Autre document d’importation</option>
 </select>
 
 <label>Fournisseur concerné (facultatif)</label>
