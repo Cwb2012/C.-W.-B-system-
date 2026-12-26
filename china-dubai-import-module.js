@@ -460,6 +460,33 @@ function getPurchaseExchangeRate(currency, rates) {
   }
 }
 
+   
+function calculateObrCustomsValueBIF(item, rates) {
+  const value = safeNumber(item.obr_customs_value);
+  const currency = item.obr_customs_currency || 'USD';
+
+  if (value <= 0) return 0;
+
+  switch (currency) {
+    case 'USD':
+      return roundMoney(value * rates.obr_usd_to_bif);
+
+    case 'RMB':
+      return roundMoney(
+        value * rates.rmb_to_usd * rates.obr_usd_to_bif
+      );
+
+    case 'BIF':
+      return roundMoney(value);
+
+    default:
+      throw new Error(
+        'Devise douanière non reconnue : ' + currency
+      );
+  }
+}
+
+
 function calculateItemPurchase(item, rates) {
   calculateItemQuantities(item);
 
