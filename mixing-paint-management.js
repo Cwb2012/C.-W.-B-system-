@@ -12,7 +12,8 @@
     batches: 'cwb_mixing_stock_batches',
     movements: 'cwb_mixing_stock_movements'
   };
-const CONFIRM_RPC = 'cwb_mixing_confirm_preparation';
+  const CONFIRM_RPC = 'cwb_mixing_confirm_preparation';
+  const SEND_RPC = 'cwb_mixing_send_preparation';
   const MIXER_ROLE_ID = 24;
   const CEO_ROLE_ID = 1;
 
