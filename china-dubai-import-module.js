@@ -230,6 +230,7 @@ function validateSuppliers() {
   });
 }
 
+
 function validateItems() {
   if (!items.length) {
     throw new Error('Ajoutez au moins un article.');
@@ -242,15 +243,10 @@ function validateItems() {
       );
     }
 
-    if (safeNumber(item.carton_quantity) <= 0) {
-      throw new Error(
-        'La quantité de cartons est invalide pour : ' + item.item_name
-      );
-    }
-
     if (safeNumber(item.total_quantity) <= 0) {
       throw new Error(
-        'La quantité totale est invalide pour : ' + item.item_name
+        'La quantité totale commandée est obligatoire pour : ' +
+        item.item_name
       );
     }
 
@@ -265,60 +261,66 @@ function validateItems() {
 function calculateItemCbm(item) {
   const cartons = safeNumber(item.carton_quantity);
 
-  if (cartons <= 0) {
-    throw new Error('La quantité de cartons doit être supérieure à zéro.');
-  }
-
   let totalCbm = 0;
+
+  // La Packing List peut être ajoutée plus tard.
+  if (cartons <= 0) {
+    item.cbm = 0;
+    return {
+      cbm_per_carton: 0,
+      carton_quantity: 0,
+      total_cbm: 0
+    };
+  }
 
   if (item.cbm_entry_mode === 'total') {
     totalCbm = roundVolume(safeNumber(item.cbm));
-
-    if (totalCbm <= 0) {
-      throw new Error(
-        'Veuillez entrer le CBM total de tous les cartons pour : ' +
-        (item.item_name || 'un article')
-      );
-    }
   } else {
-    const cbmPerCarton = calculateCbmPerCarton(item);
-    totalCbm = roundVolume(cartons * cbmPerCarton);
-    item.cbm_per_carton = cbmPerCarton;
+    const cbmPerCarton = safeNumber(item.cbm_per_carton);
+
+    if (cbmPerCarton > 0) {
+      totalCbm = roundVolume(cartons * cbmPerCarton);
+    } else {
+      const length = safeNumber(item.carton_length_cm);
+      const width = safeNumber(item.carton_width_cm);
+      const height = safeNumber(item.carton_height_cm);
+
+      if (length > 0 && width > 0 && height > 0) {
+        const calculatedCbm = calculateCbmPerCarton(item);
+        totalCbm = roundVolume(cartons * calculatedCbm);
+        item.cbm_per_carton = calculatedCbm;
+      }
+    }
   }
 
   item.cbm = totalCbm;
 
   return {
-    cbm_per_carton: roundVolume(totalCbm / cartons),
+    cbm_per_carton: cartons > 0
+      ? roundVolume(totalCbm / cartons)
+      : 0,
     carton_quantity: cartons,
     total_cbm: totalCbm
   };
 }
 
+
 function calculateItemQuantities(item) {
   const cartons = safeNumber(item.carton_quantity);
   const piecesPerCarton = safeNumber(item.pieces_per_carton);
 
-  if (cartons <= 0) {
-    throw new Error(
-      'Veuillez entrer le nombre de cartons pour : ' +
-      (item.item_name || 'un article')
-    );
-  }
+  // Garder la quantité commandée sur la Proforma Invoice.
+  let totalQuantity = safeNumber(item.total_quantity);
 
-  if (piecesPerCarton <= 0) {
-    throw new Error(
-      'Veuillez entrer le nombre de pièces par carton pour : ' +
-      (item.item_name || 'un article')
-    );
+  // Calculer la quantité seulement si elle n'a pas encore été saisie.
+  if (totalQuantity <= 0 && cartons > 0 && piecesPerCarton > 0) {
+    totalQuantity = cartons * piecesPerCarton;
+    item.total_quantity = totalQuantity;
   }
-
-  const totalQuantity = cartons * piecesPerCarton;
 
   const netPerCarton = safeNumber(item.net_weight_per_carton_kg);
   const grossPerCarton = safeNumber(item.gross_weight_per_carton_kg);
 
-  item.total_quantity = totalQuantity;
   item.total_net_weight_kg = roundVolume(cartons * netPerCarton);
   item.total_gross_weight_kg = roundVolume(cartons * grossPerCarton);
 
@@ -2459,15 +2461,18 @@ ${item.photo_path ? `
 ${cdiField('Nom de la marchandise', 'cdiItemName' + index, item.item_name, 'text', `data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="item_name" ${readOnly ? 'disabled' : ''}`)}
         ${cdiField('Catégorie', 'cdiItemCategory' + index, item.category, 'text', `data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="category" ${readOnly ? 'disabled' : ''}`)}
         ${cdiField('Unité', 'cdiItemUnit' + index, item.unit, 'text', `data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="unit" ${readOnly ? 'disabled' : ''}`)}
-                <div class="cdi-grid">
+        ${cdiField('Quantité totale (pièces)', 'cdiTotalQuantity' + index, item.total_quantity, 'number', `min="0" step="any" data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="total_quantity" ${readOnly ? 'disabled' : ''}`)}
+          <div class="cdi-grid">
           ${cdiField('Capacité en kg', 'cdiCapacityKg' + index, item.capacity_kg, 'number', `min="0" step="any" data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="capacity_kg" ${readOnly ? 'disabled' : ''}`)}
           ${cdiField('Capacité en litre', 'cdiCapacityLitre' + index, item.capacity_litre, 'number', `min="0" step="any" data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="capacity_litre" ${readOnly ? 'disabled' : ''}`)}
-        </div>
-
+        </div>  
+        
         <div class="cdi-grid">
           ${cdiField('Nombre de cartons', 'cdiCartons' + index, item.carton_quantity, 'number', `min="0" step="any" data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="carton_quantity" ${readOnly ? 'disabled' : ''}`)}
           ${cdiField('Pièces par carton', 'cdiPieces' + index, item.pieces_per_carton, 'number', `min="0" step="any" data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="pieces_per_carton" ${readOnly ? 'disabled' : ''}`)}
-          
+        </div>
+
+        <div class="cdi-grid">
           ${cdiField('Prix d’achat par pièce/unité', 'cdiPurchasePrice' + index, item.purchase_unit_price, 'number', `min="0" step="any" data-cdi-list="items" data-cdi-index="${index}" data-cdi-field="purchase_unit_price" ${readOnly ? 'disabled' : ''}`)}
           ${cdiSelect('Devise d’achat', 'cdiPurchaseCurrency' + index, CURRENCIES.map(v => ({value:v,label:v})), item.purchase_currency)}
         </div>
@@ -2801,14 +2806,17 @@ function attachCDIEvents() {
             : null;
 
       if (target && target[index]) {
-        const numericFields = [
-          'carton_quantity','pieces_per_carton','cbm_per_carton',
-          'carton_length_cm','carton_width_cm','carton_height_cm',
-          'net_weight_per_carton_kg','gross_weight_per_carton_kg',
-          'capacity_kg','capacity_litre',
-          'purchase_unit_price','transport_cost_bif','customs_cost_bif',
-          'other_costs_bif','wholesale_price_bif','retail_price_bif','amount'
-        ];
+        
+const numericFields = [
+  'total_quantity',
+  'carton_quantity','pieces_per_carton','cbm_per_carton',
+  'carton_length_cm','carton_width_cm','carton_height_cm',
+  'net_weight_per_carton_kg','gross_weight_per_carton_kg',
+  'capacity_kg','capacity_litre',
+  'purchase_unit_price','transport_cost_bif','customs_cost_bif',
+  'other_costs_bif','wholesale_price_bif','retail_price_bif','amount'
+];
+
 
         target[index][field] =
   (field === 'capacity_kg' || field === 'capacity_litre')
