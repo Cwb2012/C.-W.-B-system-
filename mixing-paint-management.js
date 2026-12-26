@@ -433,6 +433,44 @@ const CONFIRM_RPC = 'cwb_mixing_confirm_preparation';
       setBusy(false);
     }
   }
+     async function confirmExistingPreparation(id) {
+    if (busy) return;
+    if (!canConfirmReceipt()) {
+      notice('Seuls Sales et le CEO peuvent confirmer la réception.', true);
+      return;
+    }
+
+    const confirmed = confirm(
+      'Confirmer la réception de cette préparation ?\n\n' +
+      'Les quantités réservées seront déduites définitivement d’Inventory ' +
+      'et le lot sera ajouté au stock Mixing Paint.'
+    );
+    if (!confirmed) return;
+
+    setBusy(true);
+    try {
+      const { data, error } = await db().rpc(CONFIRM_RPC, {
+        p_preparation_id: Number(id)
+      });
+
+      if (error) throw error;
+      if (!data || data.success !== true) {
+        throw new Error('Confirmation non acceptée par Supabase.');
+      }
+
+      notice(
+        data.already_confirmed
+          ? 'Cette préparation était déjà confirmée. Aucune seconde déduction.'
+          : 'Réception confirmée. Inventory a été déduit et le stock Mixing Paint a été créé.'
+      );
+
+      await loadAll();
+    } catch (error) {
+      notice('Impossible de confirmer la réception : ' + error.message, true);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function editPreparation(id) {
     try {
