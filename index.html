@@ -1215,7 +1215,11 @@ async function updateSaleItemPrice(row) {
   const amountInput = row.querySelector('.sale-amount');
 
   // Services and custom prices are entered manually.
-  if (itemType === 'SERVICE' || priceType === 'CUSTOM') return;
+  if (
+  itemType === 'SERVICE' ||
+  priceType === 'CUSTOM' ||
+  document.querySelector('.sale-stock-source')?.value === 'MIXING'
+) return;
 
   if (!productId) {
     amountInput.value = '';
