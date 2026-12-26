@@ -1214,6 +1214,12 @@ async function saveShipment() {
         purchase_unit_price: item.purchase_unit_price,
         exchange_rate_to_bif: item.exchange_rate_to_bif,
 
+        obr_customs_value: safeNumber(item.obr_customs_value),
+        obr_customs_currency: item.obr_customs_currency || 'USD',
+
+        obr_customs_value: safeNumber(item.obr_customs_value),
+        obr_customs_currency: item.obr_customs_currency || 'USD',
+
         purchase_cost_usd: result.purchase_cost_usd,
         purchase_cost_bif: result.purchase_cost_bif,
 
