@@ -523,9 +523,12 @@ if (action === 'edit') await editPreparation(id);
   (isCEO() || (isMixer() && item.created_by === currentUser.id));
 const isEditableDraft = canEdit;
 const canSend = isEditableDraft;
+const canConfirm = item.status === 'AwaitingConfirmation' && canConfirmReceipt();
+
 const actions = [
   isEditableDraft ? '<button class="mp-btn secondary" type="button" data-action="edit" data-id="' + esc(item.id) + '">Edit</button>' : '',
-  canSend ? '<button class="mp-btn" type="button" data-action="send" data-id="' + esc(item.id) + '">Send to Sales</button>' : ''
+  canSend ? '<button class="mp-btn" type="button" data-action="send" data-id="' + esc(item.id) + '">Send to Sales</button>' : '',
+  canConfirm ? '<button class="mp-btn" type="button" data-action="confirm" data-id="' + esc(item.id) + '">Confirm Receipt</button>' : ''
 ].filter(Boolean).join(' ');
       return '<tr>' +
         '<td>' + esc(item.preparation_code) + '</td>' +
