@@ -415,7 +415,7 @@ const CONFIRM_RPC = 'cwb_mixing_confirm_preparation';
 
   async function sendExistingPreparation(id) {
     if (busy) return;
-    const confirmed = confirm('Envoyer cette préparation ? Le stock Inventory sera déduit une seule fois et le lot Mixing Paint sera créé.');
+    const confirmed = confirm('Envoyer cette préparation aux ventes ? Le stock Inventory ne sera pas encore déduit. Sales devra confirmer la réception.');
     if (!confirmed) return;
     setBusy(true);
     try {
