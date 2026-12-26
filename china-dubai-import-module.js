@@ -1682,10 +1682,10 @@ async function loadShipment(shipmentId) {
      const obrTaxes = document.getElementById('cdiObrTotalTaxes');
 
     if (usdRate) usdRate.value = shipment.usd_to_bif_rate || '';
-    if (rmbRate) {
-    if (cwbDate) cwbDate.value = shipment.cwb_rate_date || '';
+    if(cwbDate) cwbDate.value = shipment.cwb_rate_date || '';
     if (obrRate) obrRate.value = shipment.obr_usd_to_bif_rate || '';
     if (obrDate) obrDate.value = shipment.obr_rate_date || '';
+    if (rmbRate) {
   const savedRate = Number(shipment.rmb_to_usd_rate);
   rmbRate.value = savedRate > 0
     ? (1 / savedRate).toFixed(6)
