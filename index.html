@@ -1377,12 +1377,18 @@ function previewSaleInvoice() {
 
   rows.forEach((row, index) => {
     const type = row.querySelector('.sale-item-type').value;
-    const name = row.querySelector('.sale-product').value.trim();
-    const quantity = num(row.querySelector('.sale-quantity').value);
-    const price = num(row.querySelector('.sale-amount').value);
+const stockSource = document.querySelector('.sale-stock-source')?.value || 'INVENTORY';
+const batchSelect = row.querySelector('.sale-mixing-batch');
+const isMixingSale = type === 'PRODUCT' && stockSource === 'MIXING';
 
-    if (!name || quantity <= 0 || price <= 0) return;
+const name = isMixingSale
+  ? (batchSelect?.selectedOptions[0]?.dataset.colorCode || '').trim()
+  : row.querySelector('.sale-product').value.trim();
 
+const quantity = num(row.querySelector('.sale-quantity').value);
+const price = num(row.querySelector('.sale-amount').value);
+
+if (!name || quantity <= 0 || price <= 0) return;
     const lineTotal = quantity * price;
     subtotal += lineTotal;
 
