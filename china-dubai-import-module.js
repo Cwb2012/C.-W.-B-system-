@@ -1956,16 +1956,25 @@ async function uploadShipmentDocument(
     }
 
     const documentPayload = {
-      shipment_id: currentShipmentId,
-      supplier_id: supplierId,
-      company_cost_id: null,
-      document_type: documentType,
-      document_path: uploadResult.data.path,
-      original_name: file.name,
-      uploaded_by: (
-        await db.auth.getUser()
-      ).data.user?.id || null
-    };
+  shipment_id: currentShipmentId,
+  supplier_id: supplierId,
+  company_cost_id: null,
+  document_type: documentType,
+  document_role:
+    documentType === 'Proforma Invoice' ||
+    documentType === 'Supplier Invoice'
+      ? 'SUPPLIER_INVOICE'
+      : documentType === 'Packing List'
+        ? 'PACKING_LIST'
+        : documentType === 'OBR Declaration'
+          ? 'OBR_DECLARATION'
+          : 'OTHER',
+  document_path: uploadResult.data.path,
+  original_name: file.name,
+  uploaded_by: (
+    await db.auth.getUser()
+  ).data.user?.id || null
+};
 
     const saveResult = await db
       .from(TABLES.docs)
