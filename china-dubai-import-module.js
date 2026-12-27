@@ -4209,12 +4209,21 @@ const document = await uploadShipmentDocument(file, documentType, supplierId);
     }
 
     if (action === 'open-document') {
-      await openShipmentDocument(button.dataset.path);
-    }
+  await openShipmentDocument(button.dataset.path);
+}
 
-    if (action === 'print') {
-      printShipment();
-    }
+if (action === 'analyze-document') {
+  if (!confirm('Lancer la lecture OCR de cette facture avec OpenAI ?')) {
+    return;
+  }
+
+  await analyzeShipmentDocument(button.dataset.documentId);
+  return;
+}
+
+if (action === 'print') {
+  printShipment();
+}
 
     if (action === 'new') {
       if (currentShipmentId &&
