@@ -1,5 +1,4 @@
-
-/* =========================================================
+//* =========================================================
    C.W.B SYSTEM
    CHINA & DUBAI IMPORT — CDI
    VERSION COMPLETE — NOUVELLE STRUCTURE
@@ -1090,6 +1089,38 @@ function getCDIDatabase() {
   }
 
   return db;
+}
+   async function testSmartImportConnection() {
+  const db = getCDIDatabase();
+
+  const { data: userData, error: userError } =
+    await db.auth.getUser();
+
+  if (userError) throw userError;
+
+  if (!userData.user) {
+    throw new Error('Vous devez être connecté à C.W.B.');
+  }
+
+  const { data, error } = await db.functions.invoke(
+    'cwb-smart-import-ocr',
+    { body: { action: 'status' } }
+  );
+
+  if (error) throw error;
+
+  if (!data || data.document_processing_enabled !== false) {
+    throw new Error('Réponse inattendue de Smart Import.');
+  }
+
+  alert(
+    'Connexion Smart Import réussie.\n' +
+    'Utilisateur reconnu : oui\n' +
+    'Rôle : ' + (data.role_id ?? 'inconnu') + '\n' +
+    'Clé OpenAI : ' +
+    (data.openai_secret_configured ? 'configurée' : 'absente') +
+    '\nLecture OCR : pas encore activée.'
+  );
 }
 async function saveShipment() {
   if (isSaving) {
@@ -3542,6 +3573,10 @@ function buildCDIInterface() {
 </select>
 <input type="file" id="cdiDocumentFile" accept=".pdf,image/*">
 <button type="button" data-action="upload-document">ARCHIVER LE DOCUMENT</button>
+
+<button type="button" data-action="test-smart-import">
+  TESTER LA CONNEXION SMART IMPORT
+</button>
     
     <label>Ajouter des photos des marchandises</label>
     <input type="file" id="cdiPhotoFiles" accept="image/*" multiple>
@@ -3852,6 +3887,11 @@ async function handleCDIClick(event) {
     return;
   }
   try {
+
+       if (action === 'test-smart-import') {
+      await testSmartImportConnection();
+      return;
+    }
     if (action === 'search') {
       await performCDISearch();
     }
