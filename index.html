@@ -2456,61 +2456,157 @@ if (purchaseUnitPrice) {
 
 const purchaseForm = document.getElementById('purchaseForm');
 
-if (purchaseForm) purchaseForm.addEventListener('submit', e => {
-  e.preventDefault();
 
-  calculatePurchaseTotal();
+async function loadPurchasesFromSupabase() {
+  const body = document.getElementById('purchaseTableBody');
+  if (!body) return;
 
-  purchases.push({
-    supplier: document.getElementById('purchase_supplier').value.trim(),
-    product: document.getElementById('purchase_product').value.trim(),
-    quantity: num(purchaseQuantity.value),
-    unit_price: num(purchaseUnitPrice.value),
-    amount: num(purchaseAmount.value),
-    payment: document.getElementById('purchase_payment').value,
-    receiving: document.getElementById('purchase_receiving').value,
-    date: document.getElementById('purchase_date').value || today()
-  });
+  await loadPurchaseOptions();
 
-  setArr(KEY.purchases, purchases);
+  const { data, error } = await supabaseClient
+    .from('purchases')
+    .select('*')
+    .order('purchase_date', { ascending: false })
+    .order('id', { ascending: false });
 
-  e.target.reset();
-  purchaseQuantity.value = 1;
-  purchaseAmount.value = '0.00';
-  document.getElementById('purchase_date').value = today();
+  if (error) {
+    msg('purchaseMessage',
+      'Could not load purchases: ' + error.message, true);
+    return;
+  }
 
-  msg('purchaseMessage', 'Purchase saved successfully.');
+  const supplierSelect =
+    document.getElementById('purchase_supplier');
+  const productSelect =
+    document.getElementById('purchase_product');
+
+  const optionName = (select, id) => {
+    const option = Array.from(select?.options || [])
+      .find(o => String(o.value) === String(id));
+    return option?.textContent || 'Unknown';
+  };
+
+  purchases = (data || []).map(x => ({
+    id: x.id,
+    source: 'supabase',
+    supplier: optionName(supplierSelect, x.supplier_id),
+    product: optionName(productSelect, x.Product_id),
+    quantity: num(x.quantity),
+    unit_price: num(x.unit_buying_price),
+    amount: num(x.total_amount),
+    payment: x.payment_status || 'Unpaid',
+    receiving: x.receiving_status || 'Not Received',
+    date: x.purchase_date || ''
+  }));
+
   renderPurchases();
   updateDashboard();
   loadReports();
-});
+}
+
+if (purchaseForm) {
+  purchaseForm.addEventListener('submit', async e => {
+    e.preventDefault();
+
+    calculatePurchaseTotal();
+
+    const supplierId = Number(
+      document.getElementById('purchase_supplier').value
+    );
+    const productId = Number(
+      document.getElementById('purchase_product').value
+    );
+    const quantity = num(purchaseQuantity.value);
+    const unitPrice = num(purchaseUnitPrice.value);
+    const total = num(purchaseAmount.value);
+    const paymentStatus =
+      document.getElementById('purchase_payment').value;
+    const purchaseDate =
+      document.getElementById('purchase_date').value || today();
+
+    if (!Number.isInteger(supplierId) || supplierId <= 0 ||
+        !Number.isInteger(productId) || productId <= 0 ||
+        quantity <= 0 || unitPrice < 0 ||
+        !['Paid', 'Partially Paid', 'Unpaid']
+          .includes(paymentStatus)) {
+      msg('purchaseMessage',
+        'Please check supplier, product, quantity and prices.',
+        true);
+      return;
+    }
+
+    const {
+      data: { user },
+      error: userError
+    } = await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+      msg('purchaseMessage',
+        'Please sign in before saving a purchase.', true);
+      return;
+    }
+
+    const purchaseRow = {
+      supplier_id: supplierId,
+      "Product_id": productId,
+      quantity: quantity,
+      unit_buying_price: unitPrice,
+      total_amount: total,
+      payment_status: paymentStatus,
+      receiving_status: 'Not Received',
+      purchase_date: purchaseDate,
+      created_by: user.id
+    };
+
+    const { error } = await supabaseClient
+      .from('purchases')
+      .insert(purchaseRow);
+
+    if (error) {
+      msg('purchaseMessage',
+        'Purchase not saved: ' + error.message, true);
+      return;
+    }
+
+    e.target.reset();
+    purchaseQuantity.value = 1;
+    purchaseAmount.value = '0.00';
+    document.getElementById('purchase_date').value = today();
+
+    msg('purchaseMessage',
+      'Purchase saved in Supabase. Waiting for physical receipt.');
+
+    await loadPurchasesFromSupabase();
+  });
+}
 
 function renderPurchases() {
   const b = document.getElementById('purchaseTableBody');
   if (!b) return;
 
   if (!purchases.length) {
-    b.innerHTML = '<tr><td colspan="9">No purchases yet.</td></tr>';
+    b.innerHTML =
+      '<tr><td colspan="9">No purchases in Supabase yet.</td></tr>';
     return;
   }
 
-  b.innerHTML = purchases.map((x, i) => `
+  b.innerHTML = purchases.map(x => `
     <tr>
       <td>${esc(x.date)}</td>
       <td>${esc(x.supplier)}</td>
       <td>${esc(x.product)}</td>
-      <td>${money(x.quantity ?? 0)}</td>
-      <td>${money(x.unit_price ?? 0)}</td>
+      <td>${money(x.quantity)}</td>
+      <td>${money(x.unit_price)}</td>
       <td>${money(x.amount)}</td>
       <td>${esc(x.payment)}</td>
-      <td>${esc(x.receiving || 'Not Received')}</td>
-      <td>
-        <button class="btn light" style="padding:6px 9px;margin:0"
-          onclick="deleteRecord('purchases',${i})">Delete</button>
-      </td>
+      <td>${esc(x.receiving)}</td>
+      <td>Saved</td>
     </tr>
   `).join('');
 }
+
+loadPurchasesFromSupabase();
+
 
 // EXPENSES
 const expenseForm=document.getElementById('expenseForm');if(expenseForm)expenseForm.addEventListener('submit',e=>{e.preventDefault();expenses.push({name:document.getElementById('expense_name').value.trim(),category:document.getElementById('expense_category').value.trim(),amount:num(document.getElementById('expense_amount').value),date:document.getElementById('expense_date').value||today(),notes:document.getElementById('expense_notes').value.trim()});setArr(KEY.expenses,expenses);e.target.reset();document.getElementById('expense_date').value=today();msg('expenseMessage','Expense saved successfully.');renderExpenses();updateDashboard();loadReports()});
