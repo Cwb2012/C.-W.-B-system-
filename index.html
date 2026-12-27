@@ -2457,11 +2457,34 @@ if (purchaseUnitPrice) {
 const purchaseForm = document.getElementById('purchaseForm');
 
 
+let canConfirmPurchaseReceipts = false;
+
 async function loadPurchasesFromSupabase() {
   const body = document.getElementById('purchaseTableBody');
   if (!body) return;
 
   await loadPurchaseOptions();
+
+  const {
+    data: { user },
+    error: userError
+  } = await supabaseClient.auth.getUser();
+
+  canConfirmPurchaseReceipts = false;
+
+  if (!userError && user) {
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from('cwb_profiles')
+        .select('active, role_id')
+        .eq('id', user.id)
+        .maybeSingle();
+
+    canConfirmPurchaseReceipts =
+      !profileError &&
+      profile?.active === true &&
+      Number(profile?.role_id) === 1;
+  }
 
   const { data, error } = await supabaseClient
     .from('purchases')
@@ -2477,12 +2500,14 @@ async function loadPurchasesFromSupabase() {
 
   const supplierSelect =
     document.getElementById('purchase_supplier');
+
   const productSelect =
     document.getElementById('purchase_product');
 
   const optionName = (select, id) => {
     const option = Array.from(select?.options || [])
       .find(o => String(o.value) === String(id));
+
     return option?.textContent || 'Unknown';
   };
 
@@ -2496,12 +2521,64 @@ async function loadPurchasesFromSupabase() {
     amount: num(x.total_amount),
     payment: x.payment_status || 'Unpaid',
     receiving: x.receiving_status || 'Not Received',
-    date: x.purchase_date || ''
+    date: x.purchase_date || '',
+    cmpAfter: x.cmp_after_unit_cost_bif
   }));
 
   renderPurchases();
   updateDashboard();
   loadReports();
+}
+
+async function confirmPurchaseReceipt(purchaseId) {
+  if (!canConfirmPurchaseReceipts) {
+    msg('purchaseMessage',
+      'Only the active CEO can confirm purchase receipts.',
+      true);
+    return;
+  }
+
+  const purchase = purchases.find(
+    x => Number(x.id) === Number(purchaseId)
+  );
+
+  if (!purchase || purchase.receiving !== 'Not Received') {
+    msg('purchaseMessage',
+      'This purchase is not available for receipt confirmation.',
+      true);
+    return;
+  }
+
+  const accepted = confirm(
+    'Confirm that these goods have physically arrived?\n\n' +
+    'Product: ' + purchase.product + '\n' +
+    'Quantity: ' + purchase.quantity + '\n\n' +
+    'This action will increase Inventory and update CMP.'
+  );
+
+  if (!accepted) return;
+
+  const { data, error } = await supabaseClient.rpc(
+    'cwb_confirm_local_purchase_receipt',
+    { p_purchase_id: Number(purchaseId) }
+  );
+
+  if (error) {
+    msg('purchaseMessage',
+      'Receipt not confirmed: ' + error.message, true);
+    return;
+  }
+
+  const newCMP = data?.cmp_after_unit_cost_bif;
+
+  msg('purchaseMessage',
+    'Receipt confirmed. Inventory and CMP updated.' +
+    (newCMP !== undefined
+      ? ' New CMP: ' + money(newCMP) + ' BIF.'
+      : '')
+  );
+
+  await loadPurchasesFromSupabase();
 }
 
 if (purchaseForm) {
@@ -2513,22 +2590,28 @@ if (purchaseForm) {
     const supplierId = Number(
       document.getElementById('purchase_supplier').value
     );
+
     const productId = Number(
       document.getElementById('purchase_product').value
     );
+
     const quantity = num(purchaseQuantity.value);
     const unitPrice = num(purchaseUnitPrice.value);
     const total = num(purchaseAmount.value);
+
     const paymentStatus =
       document.getElementById('purchase_payment').value;
+
     const purchaseDate =
       document.getElementById('purchase_date').value || today();
 
-    if (!Number.isInteger(supplierId) || supplierId <= 0 ||
-        !Number.isInteger(productId) || productId <= 0 ||
-        quantity <= 0 || unitPrice < 0 ||
-        !['Paid', 'Partially Paid', 'Unpaid']
-          .includes(paymentStatus)) {
+    if (
+      !Number.isInteger(supplierId) || supplierId <= 0 ||
+      !Number.isInteger(productId) || productId <= 0 ||
+      quantity <= 0 || unitPrice < 0 ||
+      !['Paid', 'Partially Paid', 'Unpaid']
+        .includes(paymentStatus)
+    ) {
       msg('purchaseMessage',
         'Please check supplier, product, quantity and prices.',
         true);
@@ -2571,10 +2654,11 @@ if (purchaseForm) {
     e.target.reset();
     purchaseQuantity.value = 1;
     purchaseAmount.value = '0.00';
+
     document.getElementById('purchase_date').value = today();
 
     msg('purchaseMessage',
-      'Purchase saved in Supabase. Waiting for physical receipt.');
+      'Purchase saved. Waiting for physical receipt.');
 
     await loadPurchasesFromSupabase();
   });
@@ -2590,19 +2674,35 @@ function renderPurchases() {
     return;
   }
 
-  b.innerHTML = purchases.map(x => `
-    <tr>
-      <td>${esc(x.date)}</td>
-      <td>${esc(x.supplier)}</td>
-      <td>${esc(x.product)}</td>
-      <td>${money(x.quantity)}</td>
-      <td>${money(x.unit_price)}</td>
-      <td>${money(x.amount)}</td>
-      <td>${esc(x.payment)}</td>
-      <td>${esc(x.receiving)}</td>
-      <td>Saved</td>
-    </tr>
-  `).join('');
+  b.innerHTML = purchases.map(x => {
+    let action = 'Waiting for CEO';
+
+    if (x.receiving === 'Received') {
+      action = 'Received — CMP updated';
+    } else if (canConfirmPurchaseReceipts) {
+      action = `
+        <button class="btn"
+          style="padding:6px 9px;margin:0"
+          onclick="confirmPurchaseReceipt(${Number(x.id)})">
+          Confirm Receipt & Update CMP
+        </button>
+      `;
+    }
+
+    return `
+      <tr>
+        <td>${esc(x.date)}</td>
+        <td>${esc(x.supplier)}</td>
+        <td>${esc(x.product)}</td>
+        <td>${money(x.quantity)}</td>
+        <td>${money(x.unit_price)}</td>
+        <td>${money(x.amount)}</td>
+        <td>${esc(x.payment)}</td>
+        <td>${esc(x.receiving)}</td>
+        <td>${action}</td>
+      </tr>
+    `;
+  }).join('');
 }
 
 loadPurchasesFromSupabase();
