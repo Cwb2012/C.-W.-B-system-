@@ -4184,8 +4184,8 @@ if (action === 'load') {
 
       const supplierId = val('cdiDocumentSupplier') || null;
 const documentType = val('cdiDocumentType') || 'Other Import Document';
-const document = await uploadShipmentDocument(file, documentType, supplierId);
-      if (document) {
+const savedDocument = await uploadShipmentDocument(file, documentType, supplierId);
+      if (savedDocument) {
         const result = await loadShipment(currentShipmentId);
         if (result) renderDocuments(result.documents);
         fileInput.value = '';
