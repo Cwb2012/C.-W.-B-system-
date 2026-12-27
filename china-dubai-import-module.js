@@ -1122,6 +1122,39 @@ function getCDIDatabase() {
     '\nLecture OCR : pas encore activée.'
   );
 }
+   async function analyzeShipmentDocument(documentId) {
+  if (!documentId) {
+    throw new Error('Identifiant du document introuvable.');
+  }
+
+  const db = getCDIDatabase();
+
+  const { data, error } = await db.functions.invoke(
+    'cwb-smart-import-ocr',
+    {
+      body: {
+        action: 'analyze_document',
+        document_id: documentId
+      }
+    }
+  );
+
+  if (error) throw error;
+
+  if (!data || !data.ok) {
+    throw new Error(
+      data?.error || 'La lecture OCR a échoué.'
+    );
+  }
+
+  alert(
+    'Analyse Smart Import terminée.\n' +
+    'Statut : ' + data.status + '\n' +
+    'Lignes extraites : ' + data.extracted_line_count + '\n' +
+    'Confiance moyenne : ' + data.average_confidence + '\n\n' +
+    'Les données attendent maintenant votre vérification.'
+  );
+}
 async function saveShipment() {
   if (isSaving) {
     alert('Enregistrement déjà en cours.');
@@ -3786,12 +3819,25 @@ function renderDocuments(documents) {
   if (!list) return;
 
   list.innerHTML = (documents || []).map(function (doc) {
+    const canAnalyze =
+      doc.document_type === 'Proforma Invoice' ||
+      doc.document_type === 'Supplier Invoice';
+
     return `
       <div style="border-bottom:1px solid #aaa;padding:8px">
         <strong>${escapeHTML(doc.original_name || doc.document_type || 'Document')}</strong>
         <p>Type : ${escapeHTML(doc.document_type)}</p>
+
         <button type="button" data-action="open-document"
           data-path="${escapeHTML(doc.document_path)}">OUVRIR</button>
+
+        ${canAnalyze ? `
+          <button type="button"
+            data-action="analyze-document"
+            data-document-id="${escapeHTML(doc.id)}">
+            ANALYSER AVEC SMART IMPORT
+          </button>
+        ` : ''}
       </div>
     `;
   }).join('');
