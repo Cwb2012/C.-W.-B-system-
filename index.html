@@ -207,6 +207,7 @@
 <th>Minimum Wholesale Quantity</th>
 <th>Retail Price (BIF TTC)</th>
 <th>Stock Value</th>
+<th>Website Status</th>
 <th>Action</th>
 </tr>
 </thead>
@@ -1046,6 +1047,8 @@ return;
 
 const canEditWholesaleMinimum =
 [1,3].includes(Number(window.cwbCurrentRoleId));
+  const canPublishWebsite =
+[1,3].includes(Number(window.cwbCurrentRoleId));
 
 b.innerHTML=data.map(x=>`<tr>
 <td>${esc(x.name)}</td>
@@ -1062,6 +1065,15 @@ b.innerHTML=data.map(x=>`<tr>
 <td>${money(x.minimum_wholesale_quantity??1)}</td>
 <td>${money(x.retail_price_bif??x.selling_price??0)}</td>
 <td>${money(num(x.quantity)*num(x.buying_price))}</td>
+<td>
+${x.website_published
+? '<strong style="color:green">Published</strong>'
+: '<span style="color:gray">Hidden</span>'}
+<br>
+${canPublishWebsite
+? `<button class="btn" type="button" onclick="toggleWebsitePublication('${x.id}',${!x.website_published})">${x.website_published ? 'Hide' : 'Publish'}</button>`
+: 'View only'}
+</td>
 <td>${canEditWholesaleMinimum
 ? `<button class="btn" type="button" onclick="editWholesaleMinimum('${x.id}',${Number(x.minimum_wholesale_quantity??1)})">Edit</button>`
 : 'View only'}</td>
