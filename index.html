@@ -1004,14 +1004,14 @@ async function loadInventory(){
 const b=document.getElementById('inventoryTableBody');
 if(!b)return;
 
-b.innerHTML='<tr><td colspan="15">Loading...</td></tr>';
+b.innerHTML='<tr><td colspan="16">Loading...</td></tr>';
 const {data,error}=await supabaseClient
 .from('products')
 .select('*')
 .order('created_at',{ascending:false});
 
 if(error){
-b.innerHTML='<tr><td colspan="14">Error loading inventory: '+esc(error.message)+'</td></tr>';
+b.innerHTML='<tr><td colspan="16">Error loading inventory: '+esc(error.message)+'</td></tr>';
 return;
 }
 const products = data || [];
@@ -1041,7 +1041,7 @@ document.getElementById('inventoryWholesaleTotal').textContent =
 document.getElementById('inventoryRetailTotal').textContent =
     money(retailTotal) + ' BIF';
 if(!data?.length){
-b.innerHTML='<tr><td colspan="15">No products yet.</td></tr>';
+b.innerHTML='<tr><td colspan="16">No products yet.</td></tr>';
 return;
 }
 
