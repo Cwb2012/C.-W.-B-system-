@@ -4482,6 +4482,9 @@ async function loadSmartImportReview(analysisId, summary = {}) {
   container.innerHTML = html;
 }
 
+ 
+    const area = document.getElementById(
+    
 async function uploadSmartImportLinePhoto(input) {
   const file = input.files && input.files[0];
   if (!file) return;
@@ -4499,12 +4502,32 @@ async function uploadSmartImportLinePhoto(input) {
     }
 
     const db = getCDIDatabase();
+
+    // Identifier la famille du produit
+    const lineResult = await db
+      .from('cwb_cd_document_extracted_items')
+      .select('id, item_name')
+      .eq('id', lineId)
+      .eq('analysis_id', analysisId)
+      .single();
+
+    if (lineResult.error) throw lineResult.error;
+
+    const familyName = String(
+      lineResult.data.item_name || ''
+    ).trim();
+
+    if (!familyName) {
+      throw new Error('Nom du produit manquant.');
+    }
+
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
 
     const filePath =
       'smart-import/' + analysisId + '/' + lineId + '/' +
       Date.now() + '_' + safeName;
 
+    // Télécharger une seule photo
     const uploadResult = await db.storage
       .from(BUCKET)
       .upload(filePath, file, {
@@ -4514,33 +4537,37 @@ async function uploadSmartImportLinePhoto(input) {
 
     if (uploadResult.error) throw uploadResult.error;
 
+    // Partager cette photo avec les variantes
+    // qui portent exactement le même nom de produit.
     const saveResult = await db
       .from('cwb_cd_document_extracted_items')
       .update({
         photo_path: uploadResult.data.path,
         updated_at: new Date().toISOString()
       })
-      .eq('id', lineId)
       .eq('analysis_id', analysisId)
-      .select('id, photo_path')
-      .single();
+      .eq('item_name', familyName)
+      .select('id, photo_path');
 
     if (saveResult.error) throw saveResult.error;
 
     const imageUrl = await getShipmentDocumentUrl(
-      saveResult.data.photo_path
+      uploadResult.data.path
     );
 
-    const area = document.getElementById(
-      'smart-import-photo-area-' + lineId
-    );
+    // Actualiser toutes les fiches concernées
+    for (const savedLine of saveResult.data || []) {
+      const area = document.getElementById(
+        'smart-import-photo-area-' + savedLine.id
+      );
 
-    if (area) {
+      if (!area) continue;
+
       let img = area.querySelector('img');
 
       if (!img) {
         img = document.createElement('img');
-        img.alt = 'Photo du produit';
+        img.alt = 'Photo commune du produit';
         img.style.maxWidth = '180px';
         img.style.maxHeight = '180px';
         img.style.display = 'block';
@@ -4556,11 +4583,19 @@ async function uploadSmartImportLinePhoto(input) {
     }
 
     input.value = '';
-    alert('Photo du produit enregistrée avec succès.');
+
+    alert(
+      'Photo enregistrée et partagée avec ' +
+      (saveResult.data || []).length +
+      ' fiche(s) de la famille ' + familyName + '.'
+    );
 
   } catch (error) {
     console.error('Erreur photo Smart Import:', error);
-    alert('Impossible d’enregistrer la photo : ' + (error.message || error));
+    alert(
+      'Impossible d’enregistrer la photo : ' +
+      (error.message || error)
+    );
   }
 }
 
