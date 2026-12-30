@@ -1122,7 +1122,8 @@ function getCDIDatabase() {
     '\nLecture OCR : pas encore activée.'
   );
 }
-   async function analyzeShipmentDocument(documentId) {
+   
+async function analyzeShipmentDocument(documentId) {
   if (!documentId) {
     throw new Error('Identifiant du document introuvable.');
   }
@@ -1147,14 +1148,23 @@ function getCDIDatabase() {
     );
   }
 
+  if (!data.analysis_id) {
+    throw new Error(
+      'Analyse terminée, mais identifiant de vérification introuvable.'
+    );
+  }
+
   alert(
     'Analyse Smart Import terminée.\n' +
     'Statut : ' + data.status + '\n' +
     'Lignes extraites : ' + data.extracted_line_count + '\n' +
     'Confiance moyenne : ' + data.average_confidence + '\n\n' +
-    'Les données attendent maintenant votre vérification.'
+    'Chargement des lignes pour vérification...'
   );
+
+  await loadSmartImportReview(data.analysis_id, data);
 }
+
 async function saveShipment() {
   if (isSaving) {
     alert('Enregistrement déjà en cours.');
@@ -3626,9 +3636,11 @@ function buildCDIInterface() {
 
     <div id="cdiDocumentsList"></div>
 
-    <hr>
-    <button type="button" data-action="print">🖨️ IMPRIMER LE DOSSIER</button>
-    <button type="button" data-action="new">➕ NOUVELLE EXPÉDITION</button>
+<div id="cdiSmartImportReview" style="margin-top:15px;">
+</div>
+
+<hr>
+<button type="button" data-action="print">🖨️ IMPRIMER LE DOSSIER</button>
   `;
 
   return root;
@@ -3926,6 +3938,20 @@ async function handleCDIClick(event) {
   if (!button) return;
 
   const action = button.dataset.action;
+   
+  if (action === 'save-smart-import-line') {
+    const lineId = button.dataset.lineId;
+
+    try {
+      await saveSmartImportReviewLine(lineId);
+    } catch (error) {
+      console.error('Erreur vérification Smart Import:', error);
+      alert('Impossible d’enregistrer la vérification : ' + error.message);
+    }
+
+    return;
+  }
+
   if (action === 'edit') {
     if (!currentShipmentId) {
       alert('Ouvrez d’abord un dossier enregistré.');
@@ -4239,6 +4265,146 @@ if (action === 'print') {
     alert(error.message || 'Une erreur est survenue.');
   }
 }
+   
+async function loadSmartImportReview(analysisId, summary = {}) {
+  const db = getCDIDatabase();
+  const container = document.getElementById('cdiSmartImportReview');
+
+  if (!container) {
+    throw new Error('Zone de vérification Smart Import introuvable.');
+  }
+
+  container.innerHTML = '<p>Chargement des lignes OCR...</p>';
+
+  const { data: lines, error } = await db
+    .from('cwb_cd_document_extracted_items')
+    .select('*')
+    .eq('analysis_id', analysisId)
+    .order('line_number', { ascending: true });
+
+  if (error) throw error;
+
+  if (!lines || !lines.length) {
+    container.innerHTML = '<p>Aucune ligne extraite pour cette analyse.</p>';
+    return;
+  }
+
+  let html = `
+    <h3>Vérification des produits extraits par OCR</h3>
+    <p>Lignes extraites : ${lines.length}</p>
+    <p>Vérifiez chaque ligne avant toute intégration dans les achats.</p>
+  `;
+
+  lines.forEach(line => {
+    const id = escapeHTML(line.id);
+
+    html += `
+      <div style="border:1px solid #999;padding:12px;margin:12px 0;border-radius:8px;">
+        <h4>Ligne ${escapeHTML(line.line_number)}</h4>
+        <p>Type : ${escapeHTML(line.line_type || '')}</p>
+        <p>Confiance OCR : ${escapeHTML(line.confidence ?? 'N/A')}%</p>
+
+        <label>Nom du produit</label>
+        <input id="ocr-${id}-item_name"
+          value="${escapeHTML(line.item_name || '')}"
+          style="width:100%;">
+
+        <label>Référence fournisseur</label>
+        <input id="ocr-${id}-supplier_reference"
+          value="${escapeHTML(line.supplier_reference || '')}"
+          style="width:100%;">
+
+        <label>Quantité</label>
+        <input id="ocr-${id}-quantity" type="number" min="0" step="any"
+          value="${escapeHTML(line.quantity ?? '')}"
+          style="width:100%;">
+
+        <label>Unité</label>
+        <input id="ocr-${id}-unit"
+          value="${escapeHTML(line.unit || '')}"
+          style="width:100%;">
+
+        <label>Prix unitaire</label>
+        <input id="ocr-${id}-unit_price" type="number" min="0" step="any"
+          value="${escapeHTML(line.unit_price ?? '')}"
+          style="width:100%;">
+
+        <label>Total de la ligne</label>
+        <input id="ocr-${id}-line_total" type="number" min="0" step="any"
+          value="${escapeHTML(line.line_total ?? '')}"
+          style="width:100%;">
+
+        <label>Devise</label>
+        <input id="ocr-${id}-currency"
+          value="${escapeHTML(line.currency || 'USD')}"
+          style="width:100%;">
+
+        <p>État : <strong>${escapeHTML(line.review_status)}</strong></p>
+
+        <button type="button"
+          data-action="save-smart-import-line"
+          data-line-id="${id}">
+          CONFIRMER CETTE LIGNE
+        </button>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+async function saveSmartImportReviewLine(lineId) {
+  if (!lineId) {
+    throw new Error('Identifiant de ligne introuvable.');
+  }
+
+  const getField = name => {
+    const element = document.getElementById(`ocr-${lineId}-${name}`);
+    return element ? element.value.trim() : '';
+  };
+
+  const numericField = name => {
+    const value = getField(name);
+
+    if (value === '') return null;
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number) || number < 0) {
+      throw new Error('Valeur numérique invalide : ' + name);
+    }
+
+    return number;
+  };
+
+  const itemName = getField('item_name');
+
+  if (!itemName) {
+    throw new Error('Le nom du produit est obligatoire.');
+  }
+
+  const db = getCDIDatabase();
+
+  const { error } = await db
+    .from('cwb_cd_document_extracted_items')
+    .update({
+      item_name: itemName,
+      supplier_reference: getField('supplier_reference') || null,
+      quantity: numericField('quantity'),
+      unit: getField('unit') || null,
+      unit_price: numericField('unit_price'),
+      line_total: numericField('line_total'),
+      currency: getField('currency') || null,
+      review_status: 'CONFIRMED',
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', lineId);
+
+  if (error) throw error;
+
+  alert('Ligne OCR confirmée avec succès.');
+}
+
 
 function handleCDIChange(event) {
   if (event.target.id === 'cdiItemCbmMode') {
