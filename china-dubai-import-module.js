@@ -4319,20 +4319,78 @@ async function loadSmartImportReview(analysisId, summary = {}) {
     return;
   }
 
+  const header = summary.header || summary.extracted_data?.header || {};
+  const notes = summary.document_notes ||
+    summary.extracted_data?.document_notes || [];
+
+  const money = value =>
+    Number(value || 0).toLocaleString('fr-FR', {
+      maximumFractionDigits: 2
+    });
+
+  const lineTotal = lines.reduce(
+    (sum, line) => sum + Number(line.line_total || 0), 0
+  );
+
+  const grandTotal = Number(header.grand_total || 0);
+  const difference = lineTotal - grandTotal;
+  const hasDifference =
+    header.grand_total != null &&
+    Math.abs(difference) > 0.01;
+
   let html = `
-    <h3>Vérification des produits extraits par OCR</h3>
-    <p>Lignes extraites : ${lines.length}</p>
-    <p>Vérifiez chaque ligne avant toute intégration dans les achats.</p>
+    <h3>Vérification Smart Import – Facture fournisseur</h3>
+
+    <div style="border:1px solid #999;padding:12px;margin:12px 0;border-radius:8px;">
+      <h4>Informations de la facture</h4>
+      <p>Fournisseur : <strong>${escapeHTML(header.supplier_name || 'Non renseigné')}</strong></p>
+      <p>Numéro : ${escapeHTML(header.invoice_number || 'Non renseigné')}</p>
+      <p>Date : ${escapeHTML(header.invoice_date || 'Non renseignée')}</p>
+      <p>Devise : ${escapeHTML(header.currency || 'Non renseignée')}</p>
+      <p>Sous-total : ${header.subtotal == null ? 'Non renseigné' : money(header.subtotal)}</p>
+      <p>Taxes : ${header.tax_total == null ? 'Non renseignées' : money(header.tax_total)}</p>
+      <p>Remise : ${header.discount_total == null ? 'Non renseignée' : money(header.discount_total)}</p>
+      <p>Total annoncé sur la facture :
+        <strong>${header.grand_total == null ? 'Non renseigné' : money(header.grand_total) + ' ' + escapeHTML(header.currency || '')}</strong>
+      </p>
+    </div>
+
+    <h4>Marchandises extraites</h4>
+    <p>Nombre de lignes : ${lines.length}</p>
+    <p>Somme des lignes : <strong>${money(lineTotal)} ${escapeHTML(header.currency || '')}</strong></p>
+
+    ${hasDifference ? `
+      <div style="border:2px solid #c62828;padding:12px;margin:12px 0;border-radius:8px;">
+        <strong>ATTENTION : ÉCART À VÉRIFIER</strong>
+        <p>Somme des lignes : ${money(lineTotal)}</p>
+        <p>Total facture : ${money(grandTotal)}</p>
+        <p>Différence : <strong>${money(Math.abs(difference))} ${escapeHTML(header.currency || '')}</strong></p>
+        <p>Aucune correction automatique n'a été effectuée.</p>
+      </div>
+    ` : ''}
   `;
 
   lines.forEach(line => {
     const id = escapeHTML(line.id);
+
+    let rawDetails = '';
+    if (line.extracted_raw) {
+      try {
+        const raw = typeof line.extracted_raw === 'string'
+          ? JSON.parse(line.extracted_raw)
+          : line.extracted_raw;
+        rawDetails = raw.raw_text || '';
+      } catch (e) {
+        rawDetails = '';
+      }
+    }
 
     html += `
       <div style="border:1px solid #999;padding:12px;margin:12px 0;border-radius:8px;">
         <h4>Ligne ${escapeHTML(line.line_number)}</h4>
         <p>Type : ${escapeHTML(line.line_type || '')}</p>
         <p>Confiance OCR : ${escapeHTML(line.confidence ?? 'N/A')}%</p>
+        <p>Détails du produit : <strong>${escapeHTML(rawDetails || 'Aucun détail extrait')}</strong></p>
 
         <label>Nom du produit</label>
         <input id="ocr-${id}-item_name"
@@ -4366,10 +4424,10 @@ async function loadSmartImportReview(analysisId, summary = {}) {
 
         <label>Devise</label>
         <input id="ocr-${id}-currency"
-          value="${escapeHTML(line.currency || 'USD')}"
+          value="${escapeHTML(line.currency || header.currency || '')}"
           style="width:100%;">
 
-        <p>État : <strong>${escapeHTML(line.review_status)}</strong></p>
+        <p>État : <strong>${escapeHTML(line.review_status || 'PENDING')}</strong></p>
 
         <button type="button"
           data-action="save-smart-import-line"
@@ -4380,8 +4438,21 @@ async function loadSmartImportReview(analysisId, summary = {}) {
     `;
   });
 
+  if (notes.length) {
+    html += `
+      <div style="border:1px solid #999;padding:12px;margin:12px 0;border-radius:8px;">
+        <h4>Conditions commerciales et remarques du fournisseur</h4>
+        <ul>
+          ${notes.map(note => `<li>${escapeHTML(note)}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+  }
+
   container.innerHTML = html;
 }
+
+
 
 async function saveSmartImportReviewLine(lineId) {
   if (!lineId) {
