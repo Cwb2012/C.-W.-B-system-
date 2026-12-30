@@ -4481,10 +4481,6 @@ async function loadSmartImportReview(analysisId, summary = {}) {
 
   container.innerHTML = html;
 }
-
- 
-    const area = document.getElementById(
-    
 async function uploadSmartImportLinePhoto(input) {
   const file = input.files && input.files[0];
   if (!file) return;
