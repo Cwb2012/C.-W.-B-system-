@@ -3826,6 +3826,27 @@ function renderCalculation() {
 }
 
 
+async function loadExistingSmartImportReview(documentId) {
+  const db = getCDIDatabase();
+
+  const { data, error } = await db
+    .from('cwb_cd_document_analyses')
+    .select('id, analysis_status, extracted_data, created_at')
+    .eq('document_id', documentId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!data) {
+    alert('Aucune analyse Smart Import enregistrée pour cette facture.');
+    return;
+  }
+
+  await loadSmartImportReview(data.id, data.extracted_data || {});
+}
+
 function renderDocuments(documents) {
   const list = document.getElementById('cdiDocumentsList');
   if (!list) return;
@@ -3844,6 +3865,12 @@ function renderDocuments(documents) {
           data-path="${escapeHTML(doc.document_path)}">OUVRIR</button>
 
         ${canAnalyze ? `
+          <button type="button"
+            data-action="view-smart-import"
+            data-document-id="${escapeHTML(doc.id)}">
+            VOIR L'ANALYSE EXISTANTE
+          </button>
+
           <button type="button"
             data-action="analyze-document"
             data-document-id="${escapeHTML(doc.id)}">
@@ -4237,7 +4264,10 @@ const savedDocument = await uploadShipmentDocument(file, documentType, supplierI
     if (action === 'open-document') {
   await openShipmentDocument(button.dataset.path);
 }
-
+if (action === 'view-smart-import') {
+  await loadExistingSmartImportReview(button.dataset.documentId);
+  return;
+}
 if (action === 'analyze-document') {
   if (!confirm('Lancer la lecture OCR de cette facture avec OpenAI ?')) {
     return;
