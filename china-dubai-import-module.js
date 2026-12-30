@@ -4412,7 +4412,7 @@ async function loadSmartImportReview(analysisId, summary = {}) {
       : '<p>Photo manquante</p>'
   }
 
-  <label>Ajouter une photo pour ce produit</label>
+  <label>Ajouter une photo commune aux variantes du même produit</label>
   <input
     type="file"
     accept="image/*"
