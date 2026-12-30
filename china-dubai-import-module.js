@@ -4661,17 +4661,28 @@ function handleCDIChange(event) {
   }
 }
 
-      initialized = true;
+function initializeChinaDubaiImport() {
+  if (initialized) return;
+
+  const root = buildCDIInterface();
+  if (!root) return;
+
+  if (root.dataset.cdiEvents !== 'ready') {
+    root.addEventListener('click', handleCDIClick);
+    root.addEventListener('change', handleCDIChange);
+    root.dataset.cdiEvents = 'ready';
+  }
+
+  initialized = true;
   clearCDIForm();
-} 
+}
+
 window.cwbInitChinaDubaiImport = initializeChinaDubaiImport;
-   
+
 if (document.readyState === 'loading') {
-   
   document.addEventListener('DOMContentLoaded', initializeChinaDubaiImport);
 } else {
   initializeChinaDubaiImport();
 }
-   
-})();
 
+})();
