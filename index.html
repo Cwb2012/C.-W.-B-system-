@@ -3986,6 +3986,10 @@ if(Number(profile.role_id)===2){
 }
 currentUser=user;
 window.cwbCurrentRoleId=Number(profile.role_id);
+  const mixingBaseField=document.getElementById('invMixingBaseField');
+if(mixingBaseField){
+  mixingBaseField.style.display=[1,3].includes(Number(profile.role_id))?'':'none';
+}
   if ([1, 2].includes(Number(profile.role_id))) {
     allowed.add("websiteorders");
 }
