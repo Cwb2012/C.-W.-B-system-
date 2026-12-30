@@ -878,11 +878,17 @@ const existing=matches[0];
 const oldQuantity=num(existing.quantity);
 const newQuantity=oldQuantity+product.quantity;
 
+const stockUpdate = {
+  quantity: newQuantity
+};
+
+if (product.is_mixing_base) {
+  stockUpdate.is_mixing_base = true;
+}
+
 const {error:updateError}=await supabaseClient
 .from('products')
-.update({
-quantity:newQuantity
-})
+.update(stockUpdate)
 .eq('id',existing.id);
 
 if(updateError){
