@@ -1082,9 +1082,17 @@ ${canPublishWebsite
 ? `<button class="btn" type="button" onclick="toggleWebsitePublication('${x.id}',${!x.website_published})">${x.website_published ? 'Hide' : 'Publish'}</button>`
 : 'View only'}
 </td>
-<td>${canEditWholesaleMinimum
+<td>
+${canEditWholesaleMinimum
 ? `<button class="btn" type="button" onclick="editWholesaleMinimum('${x.id}',${Number(x.minimum_wholesale_quantity??1)})">Edit</button>`
-: 'View only'}</td>
+: 'View only'}
+<br>
+<strong>${x.is_mixing_base ? 'Mixing Base: YES' : 'Mixing Base: NO'}</strong>
+<br>
+${canEditWholesaleMinimum
+? `<button class="btn" type="button" onclick="toggleMixingBase('${x.id}',${!x.is_mixing_base})">${x.is_mixing_base ? 'Remove Base' : 'Make Mixing Base'}</button>`
+: ''}
+</td>
 </tr>`).join('');
 }
   window.toggleWebsitePublication = async function(productId, publish){
