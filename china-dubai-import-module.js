@@ -4421,22 +4421,6 @@ async function loadSmartImportReview(analysisId, summary = {}) {
     style="width:100%;"
   >
 </div>
-          ${
-            photoUrls[line.id]
-              ? `<img src="${escapeHTML(photoUrls[line.id])}"
-                   alt="Photo du produit"
-                   style="max-width:180px;max-height:180px;display:block;margin-bottom:8px;border-radius:8px;">`
-              : '<p>Photo manquante</p>'
-          }
-
-          <label>Ajouter une photo pour ce produit</label>
-          <input
-            type="file"
-            accept="image/*"
-            data-smart-import-photo="${id}"
-            style="width:100%;"
-          >
-        </div>
 
         <label>Nom du produit</label>
         <input id="ocr-${id}-item_name"
@@ -4498,7 +4482,87 @@ async function loadSmartImportReview(analysisId, summary = {}) {
   container.innerHTML = html;
 }
 
+async function uploadSmartImportLinePhoto(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
 
+  try {
+    if (!file.type || !file.type.startsWith('image/')) {
+      throw new Error('Veuillez choisir une image.');
+    }
+
+    const lineId = input.dataset.smartImportPhoto;
+    const analysisId = input.dataset.analysisId;
+
+    if (!lineId || !analysisId) {
+      throw new Error('Identifiant de ligne ou d’analyse manquant.');
+    }
+
+    const db = getCDIDatabase();
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+    const filePath =
+      'smart-import/' + analysisId + '/' + lineId + '/' +
+      Date.now() + '_' + safeName;
+
+    const uploadResult = await db.storage
+      .from(BUCKET)
+      .upload(filePath, file, {
+        upsert: true,
+        contentType: file.type
+      });
+
+    if (uploadResult.error) throw uploadResult.error;
+
+    const saveResult = await db
+      .from('cwb_cd_document_extracted_items')
+      .update({
+        photo_path: uploadResult.data.path,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', lineId)
+      .eq('analysis_id', analysisId)
+      .select('id, photo_path')
+      .single();
+
+    if (saveResult.error) throw saveResult.error;
+
+    const imageUrl = await getShipmentDocumentUrl(
+      saveResult.data.photo_path
+    );
+
+    const area = document.getElementById(
+      'smart-import-photo-area-' + lineId
+    );
+
+    if (area) {
+      let img = area.querySelector('img');
+
+      if (!img) {
+        img = document.createElement('img');
+        img.alt = 'Photo du produit';
+        img.style.maxWidth = '180px';
+        img.style.maxHeight = '180px';
+        img.style.display = 'block';
+        img.style.marginBottom = '8px';
+        img.style.borderRadius = '8px';
+        area.prepend(img);
+      }
+
+      img.src = imageUrl;
+
+      const missing = area.querySelector('p');
+      if (missing) missing.remove();
+    }
+
+    input.value = '';
+    alert('Photo du produit enregistrée avec succès.');
+
+  } catch (error) {
+    console.error('Erreur photo Smart Import:', error);
+    alert('Impossible d’enregistrer la photo : ' + (error.message || error));
+  }
+}
 
 async function saveSmartImportReviewLine(lineId) {
   if (!lineId) {
@@ -4554,24 +4618,17 @@ async function saveSmartImportReviewLine(lineId) {
 
 
 function handleCDIChange(event) {
+  if (event.target.matches('input[data-smart-import-photo]')) {
+    uploadSmartImportLinePhoto(event.target);
+    return;
+  }
+
   if (event.target.id === 'cdiItemCbmMode') {
     const dimensions = event.target.value === 'dimensions';
     document.getElementById('cdiCbmPerCartonField').hidden = dimensions;
     document.getElementById('cdiCbmDimensionsField').hidden = !dimensions;
   }
 }
-
-function initializeChinaDubaiImport() {
-  if (initialized) return;
-
-  const root = buildCDIInterface();
-  if (!root) return;
-
-  if (root.dataset.cdiEvents !== 'ready') {
-    root.addEventListener('click', handleCDIClick);
-    root.addEventListener('change', handleCDIChange);
-    root.dataset.cdiEvents = 'ready';
-  }
 
       initialized = true;
   clearCDIForm();
