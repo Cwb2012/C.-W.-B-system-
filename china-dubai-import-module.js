@@ -4318,6 +4318,18 @@ async function loadSmartImportReview(analysisId, summary = {}) {
     container.innerHTML = '<p>Aucune ligne extraite pour cette analyse.</p>';
     return;
   }
+     // Préparer les liens privés des photos déjà enregistrées.
+  const photoUrls = {};
+
+  for (const line of lines) {
+    if (line.photo_path) {
+      try {
+        photoUrls[line.id] = await getShipmentDocumentUrl(line.photo_path);
+      } catch (photoError) {
+        console.error('Impossible de charger la photo OCR:', photoError);
+      }
+    }
+  }
 
   const header = summary.header || summary.extracted_data?.header || {};
   const notes = summary.document_notes ||
@@ -4391,6 +4403,23 @@ async function loadSmartImportReview(analysisId, summary = {}) {
         <p>Type : ${escapeHTML(line.line_type || '')}</p>
         <p>Confiance OCR : ${escapeHTML(line.confidence ?? 'N/A')}%</p>
         <p>Détails du produit : <strong>${escapeHTML(rawDetails || 'Aucun détail extrait')}</strong></p>
+                <div style="margin:10px 0;">
+          ${
+            photoUrls[line.id]
+              ? `<img src="${escapeHTML(photoUrls[line.id])}"
+                   alt="Photo du produit"
+                   style="max-width:180px;max-height:180px;display:block;margin-bottom:8px;border-radius:8px;">`
+              : '<p>Photo manquante</p>'
+          }
+
+          <label>Ajouter une photo pour ce produit</label>
+          <input
+            type="file"
+            accept="image/*"
+            data-smart-import-photo="${id}"
+            style="width:100%;"
+          >
+        </div>
 
         <label>Nom du produit</label>
         <input id="ocr-${id}-item_name"
