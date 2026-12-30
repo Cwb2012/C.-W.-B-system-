@@ -4502,7 +4502,7 @@ async function uploadSmartImportLinePhoto(input) {
     // Identifier la famille du produit
     const lineResult = await db
       .from('cwb_cd_document_extracted_items')
-      .select('id, item_name')
+      .select('id, item_name, shipment_id')
       .eq('id', lineId)
       .eq('analysis_id', analysisId)
       .single();
@@ -4520,14 +4520,15 @@ async function uploadSmartImportLinePhoto(input) {
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
 
     const filePath =
-      'smart-import/' + analysisId + '/' + lineId + '/' +
-      Date.now() + '_' + safeName;
+  lineResult.data.shipment_id +
+  '/smart-import/' + analysisId + '/' + lineId + '/' +
+  Date.now() + '_' + safeName;
 
     // Télécharger une seule photo
     const uploadResult = await db.storage
       .from(BUCKET)
       .upload(filePath, file, {
-        upsert: true,
+        upsert: false,
         contentType: file.type
       });
 
