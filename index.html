@@ -1075,14 +1075,20 @@ async function loadInventory(){
     const retailTotal = products.reduce((sum, x) =>
       sum + num(x.quantity) * num(x.retail_price_bif ?? x.selling_price), 0);
 
-    document.getElementById('inventoryBuyingTotal').textContent =
-      money(buyingTotal) + ' BIF';
+        const buyingTotalElement = document.getElementById('inventoryBuyingTotal');
+    if (buyingTotalElement) {
+      buyingTotalElement.textContent = money(buyingTotal) + ' BIF';
+    }
 
-    document.getElementById('inventoryWholesaleTotal').textContent =
-      money(wholesaleTotal) + ' BIF';
+    const wholesaleTotalElement = document.getElementById('inventoryWholesaleTotal');
+    if (wholesaleTotalElement) {
+      wholesaleTotalElement.textContent = money(wholesaleTotal) + ' BIF';
+    }
 
-    document.getElementById('inventoryRetailTotal').textContent =
-      money(retailTotal) + ' BIF';
+    const retailTotalElement = document.getElementById('inventoryRetailTotal');
+    if (retailTotalElement) {
+      retailTotalElement.textContent = money(retailTotal) + ' BIF';
+    }
 
     if (!products.length) {
       b.innerHTML = '<tr><td colspan="16">No products yet.</td></tr>';
