@@ -4403,7 +4403,24 @@ async function loadSmartImportReview(analysisId, summary = {}) {
         <p>Type : ${escapeHTML(line.line_type || '')}</p>
         <p>Confiance OCR : ${escapeHTML(line.confidence ?? 'N/A')}%</p>
         <p>Détails du produit : <strong>${escapeHTML(rawDetails || 'Aucun détail extrait')}</strong></p>
-                <div style="margin:10px 0;">
+                <div id="smart-import-photo-area-${id}" style="margin:10px 0;">
+  ${
+    photoUrls[line.id]
+      ? `<img src="${escapeHTML(photoUrls[line.id])}"
+           alt="Photo du produit"
+           style="max-width:180px;max-height:180px;display:block;margin-bottom:8px;border-radius:8px;">`
+      : '<p>Photo manquante</p>'
+  }
+
+  <label>Ajouter une photo pour ce produit</label>
+  <input
+    type="file"
+    accept="image/*"
+    data-smart-import-photo="${id}"
+    data-analysis-id="${escapeHTML(analysisId)}"
+    style="width:100%;"
+  >
+</div>
           ${
             photoUrls[line.id]
               ? `<img src="${escapeHTML(photoUrls[line.id])}"
