@@ -1134,6 +1134,8 @@ window.toggleMixingBase = async function(productId, enabled){
 
 window.toggleWebsitePublication = async function(productId, publish){
 
+  if (![1,3].includes(Number(window.cwbCurrentRoleId))) {
+    alert("Only CEO or Inventory can change website publication.");
     return;
   }
 
