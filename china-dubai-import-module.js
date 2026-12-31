@@ -4444,6 +4444,7 @@ const hasDifference =
     <p>Aucune correction automatique n'a été effectuée.</p>
   </div>
 ` : ''}
+  `;
 
   lines.forEach(line => {
     const id = escapeHTML(line.id);
