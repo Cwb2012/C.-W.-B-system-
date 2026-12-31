@@ -4430,6 +4430,8 @@ const hasDifference =
     <h4>Marchandises extraites</h4>
     <p>Nombre de lignes : ${lines.length}</p>
     <p>Somme des lignes : <strong>${money(lineTotal)} ${escapeHTML(header.currency || '')}</strong></p>
+    <p>Transport : <strong>${money(shippingCost)} ${escapeHTML(header.currency || '')}</strong></p>
+<p>Total calculé : <strong>${money(calculatedTotal)} ${escapeHTML(header.currency || '')}</strong></p>
 
     ${hasDifference ? `
   <div style="border:2px solid #c62828;padding:12px;margin:12px 0;border-radius:8px;">
