@@ -4432,15 +4432,16 @@ const hasDifference =
     <p>Somme des lignes : <strong>${money(lineTotal)} ${escapeHTML(header.currency || '')}</strong></p>
 
     ${hasDifference ? `
-      <div style="border:2px solid #c62828;padding:12px;margin:12px 0;border-radius:8px;">
-        <strong>ATTENTION : ÉCART À VÉRIFIER</strong>
-        <p>Somme des lignes : ${money(lineTotal)}</p>
-        <p>Total facture : ${money(grandTotal)}</p>
-        <p>Différence : <strong>${money(Math.abs(difference))} ${escapeHTML(header.currency || '')}</strong></p>
-        <p>Aucune correction automatique n'a été effectuée.</p>
-      </div>
-    ` : ''}
-  `;
+  <div style="border:2px solid #c62828;padding:12px;margin:12px 0;border-radius:8px;">
+    <strong>ATTENTION : ÉCART À VÉRIFIER</strong>
+    <p>Marchandises : ${money(lineTotal)} ${escapeHTML(header.currency || '')}</p>
+    <p>Transport : ${money(shippingCost)} ${escapeHTML(header.currency || '')}</p>
+    <p>Total calculé : ${money(calculatedTotal)} ${escapeHTML(header.currency || '')}</p>
+    <p>Total facture : ${money(grandTotal)} ${escapeHTML(header.currency || '')}</p>
+    <p>Différence : <strong>${money(Math.abs(difference))} ${escapeHTML(header.currency || '')}</strong></p>
+    <p>Aucune correction automatique n'a été effectuée.</p>
+  </div>
+` : ''}
 
   lines.forEach(line => {
     const id = escapeHTML(line.id);
