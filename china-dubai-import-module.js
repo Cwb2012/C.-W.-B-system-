@@ -4370,10 +4370,12 @@ async function loadSmartImportReview(analysisId, summary = {}) {
   );
 
   const grandTotal = Number(header.grand_total || 0);
-  const difference = lineTotal - grandTotal;
-  const hasDifference =
-    header.grand_total != null &&
-    Math.abs(difference) > 0.01;
+  const shippingCost = Number(header.shipping_cost || 0);
+const calculatedTotal = lineTotal + shippingCost;
+const difference = calculatedTotal - grandTotal;
+const hasDifference =
+  header.grand_total != null &&
+  Math.abs(difference) > 0.01;
 
   let html = `
     <h3>Vérification Smart Import – Facture fournisseur</h3>
