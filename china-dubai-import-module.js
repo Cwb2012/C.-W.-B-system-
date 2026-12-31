@@ -4356,7 +4356,19 @@ async function loadSmartImportReview(analysisId, summary = {}) {
     }
   }
 
-  const header = summary.header || summary.extracted_data?.header || {};
+  const { data: analysisRecord, error: analysisError } = await db
+  .from('cwb_cd_document_analyses')
+  .select('extracted_data')
+  .eq('id', analysisId)
+  .single();
+
+if (analysisError) throw analysisError;
+
+const header =
+  analysisRecord?.extracted_data?.header ||
+  summary.header ||
+  summary.extracted_data?.header ||
+  {};
   const notes = summary.document_notes ||
     summary.extracted_data?.document_notes || [];
 
