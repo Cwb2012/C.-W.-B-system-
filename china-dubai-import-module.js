@@ -3978,6 +3978,31 @@ async function handleCDIClick(event) {
 
     return;
   }
+     if (action === 'save-smart-import-shipping') {
+    const analysisId = button.dataset.analysisId;
+    const shippingInput = document.getElementById('smartImportShippingCost');
+    const shippingCost = Number(shippingInput?.value);
+
+    if (!analysisId) {
+      alert('Identifiant de facture introuvable.');
+      return;
+    }
+
+    if (!Number.isFinite(shippingCost) || shippingCost < 0) {
+      alert('Veuillez saisir un montant de transport valide.');
+      return;
+    }
+
+    try {
+      await saveSmartImportShippingCost(analysisId, shippingCost);
+      alert('Transport enregistré avec succès.');
+    } catch (error) {
+      console.error('Erreur sauvegarde transport:', error);
+      alert('Impossible d’enregistrer le transport : ' + error.message);
+    }
+
+    return;
+  }
 
   if (action === 'edit') {
     if (!currentShipmentId) {
@@ -4361,7 +4386,28 @@ async function loadSmartImportReview(analysisId, summary = {}) {
       <p>Devise : ${escapeHTML(header.currency || 'Non renseignée')}</p>
       <p>Sous-total : ${header.subtotal == null ? 'Non renseigné' : money(header.subtotal)}</p>
       <p>Taxes : ${header.tax_total == null ? 'Non renseignées' : money(header.tax_total)}</p>
-      <p>Remise : ${header.discount_total == null ? 'Non renseignée' : money(header.discount_total)}</p>
+<p>Remise : ${header.discount_total == null ? 'Non renseignée' : money(header.discount_total)}</p>
+
+<div style="border:1px solid #2874a6;padding:12px;margin:12px 0;border-radius:8px;">
+  <h4>Frais de transport fournisseur</h4>
+  <label>Transport (Shipping Cost)</label>
+  <input
+    id="smartImportShippingCost"
+    type="number"
+    min="0"
+    step="0.01"
+    value="${escapeHTML(header.shipping_cost ?? '')}"
+    placeholder="Montant du transport"
+    style="width:100%;padding:8px;"
+  >
+  <p>Devise : ${escapeHTML(header.currency || 'Non renseignée')}</p>
+  <button
+    type="button"
+    data-action="save-smart-import-shipping"
+    data-analysis-id="${escapeHTML(analysisId)}">
+    ENREGISTRER LE TRANSPORT
+  </button>
+</div>
       <p>Total annoncé sur la facture :
         <strong>${header.grand_total == null ? 'Non renseigné' : money(header.grand_total) + ' ' + escapeHTML(header.currency || '')}</strong>
       </p>
@@ -4646,6 +4692,41 @@ async function saveSmartImportReviewLine(lineId) {
   if (error) throw error;
 
   alert('Ligne OCR confirmée avec succès.');
+}
+   async function saveSmartImportShippingCost(analysisId, shippingCost) {
+  if (!analysisId) {
+    throw new Error('Identifiant de facture introuvable.');
+  }
+
+  const db = getCDIDatabase();
+
+  const { data, error } = await db
+    .from('cwb_cd_document_analyses')
+    .select('id, extracted_data')
+    .eq('id', analysisId)
+    .single();
+
+  if (error) throw error;
+
+  const extractedData = data.extracted_data || {};
+  const header = extractedData.header || {};
+
+  const updatedData = {
+    ...extractedData,
+    header: {
+      ...header,
+      shipping_cost: shippingCost
+    }
+  };
+
+  const { error: updateError } = await db
+    .from('cwb_cd_document_analyses')
+    .update({
+      extracted_data: updatedData
+    })
+    .eq('id', analysisId);
+
+  if (updateError) throw updateError;
 }
 
 
