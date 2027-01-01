@@ -1123,6 +1123,7 @@ function getCDIDatabase() {
   );
 }
    
+
 async function analyzeShipmentDocument(documentId) {
   if (!documentId) {
     throw new Error('Identifiant du document introuvable.');
@@ -1130,40 +1131,85 @@ async function analyzeShipmentDocument(documentId) {
 
   const db = getCDIDatabase();
 
-  const { data, error } = await db.functions.invoke(
-    'cwb-smart-import-ocr',
-    {
-      body: {
-        action: 'analyze_document',
-        document_id: documentId
-      }
+  const invokeOCR = async (body) => {
+    const { data, error } = await db.functions.invoke(
+      'cwb-smart-import-ocr',
+      { body }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.ok !== true) {
+      throw new Error(
+        data?.error || 'Erreur pendant le traitement OCR.'
+      );
     }
-  );
 
-  if (error) throw error;
+    return data;
+  };
 
-  if (!data || !data.ok) {
-    throw new Error(
-      data?.error || 'La lecture OCR a échoué.'
-    );
+  const review = document.getElementById('cdiSmartImportReview');
+
+  if (review) {
+    review.innerHTML = '<p>Préparation de la lecture OCR...</p>';
   }
 
-  if (!data.analysis_id) {
-    throw new Error(
-      'Analyse terminée, mais identifiant de vérification introuvable.'
-    );
+  // Étape 1 : préparer ou reprendre l'analyse.
+  const start = await invokeOCR({
+    action: 'start_analysis',
+    document_id: documentId
+  });
+
+  if (!start.analysis_id || !Array.isArray(start.batches)) {
+    throw new Error('Réponse de préparation OCR incomplète.');
   }
+
+  const analysisId = start.analysis_id;
+  const batches = start.batches;
+
+  // Étape 2 : traiter chaque page.
+  for (const batch of batches) {
+    if (batch.status === 'COMPLETED') {
+      continue;
+    }
+
+    if (review) {
+      review.innerHTML =
+        '<p>Lecture OCR en cours : page ' +
+        batch.page_start + ' sur ' +
+        start.total_pages + '...</p>';
+    }
+
+    await invokeOCR({
+      action: 'process_batch',
+      analysis_id: analysisId,
+      batch_id: batch.id
+    });
+  }
+
+  // Étape 3 : finaliser l'analyse.
+  if (review) {
+    review.innerHTML =
+      '<p>Finalisation et vérification des résultats OCR...</p>';
+  }
+
+  const result = await invokeOCR({
+    action: 'finalize_analysis',
+    analysis_id: analysisId
+  });
 
   alert(
     'Analyse Smart Import terminée.\n' +
-    'Statut : ' + data.status + '\n' +
-    'Lignes extraites : ' + data.extracted_line_count + '\n' +
-    'Confiance moyenne : ' + data.average_confidence + '\n\n' +
-    'Chargement des lignes pour vérification...'
+    'Statut : ' + result.status + '\n' +
+    'Pages : ' + result.total_pages + '\n' +
+    'Lignes extraites : ' + result.extracted_line_count + '\n' +
+    'Confiance moyenne : ' + result.average_confidence
   );
 
-  await loadSmartImportReview(data.analysis_id, data);
+  // Étape 4 : afficher les produits à vérifier.
+  await loadSmartImportReview(analysisId, result);
 }
+
 
 async function saveShipment() {
   if (isSaving) {
