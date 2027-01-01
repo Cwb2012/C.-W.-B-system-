@@ -1109,9 +1109,9 @@ function getCDIDatabase() {
 
   if (error) throw error;
 
-  if (!data || data.document_processing_enabled !== false) {
-    throw new Error('Réponse inattendue de Smart Import.');
-  }
+  if (!data || data.ok !== true || data.document_processing_enabled !== true) {
+  throw new Error('Réponse inattendue de Smart Import.');
+}
 
   alert(
     'Connexion Smart Import réussie.\n' +
