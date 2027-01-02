@@ -4112,11 +4112,7 @@ async function performCDISearch() {
   }).join('');
 }
 async function handleCDIClick(event) {
-  const button = event.target.closest('[data-action]');
- 
-  if (!button) return;
 
-  const action = button.dataset.action;
    
   if (action === 'save-smart-import-line') {
     const lineId = button.dataset.lineId;
