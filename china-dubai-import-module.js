@@ -3361,12 +3361,7 @@ const numericFields = [
       return;
     }
 
-    if (button.dataset.cdiRemoveItem !== undefined) {
-      items.splice(Number(button.dataset.cdiRemoveItem), 1);
-      renderItems();
-      return;
-    }
-
+    
     if (button.dataset.cdiRemoveCost !== undefined) {
       costs.splice(Number(button.dataset.cdiRemoveCost), 1);
       renderCosts();
