@@ -1107,7 +1107,7 @@ async function loadInventory(){
       <td>${esc(x.cwb_product_code || '')}</td>
       <td>${esc(x.category || '')}</td>
       <td>${money(x.quantity)} ${esc(x.unit || '')}</td>
-      <td>${x.unit === 'Gallon' ? money(num(x.quantity) * num(x.capacity_litre)) + ' L' : x.unit === 'Litre' ? money(num(x.quantity)) + ' L' : x.unit === 'Kg' ? money(num(x.quantity) * num(x.capacity_kg || 1)) + ' Kg' : money(x.quantity) + ' ' + esc(x.unit || '')}</td>
+      <td>${x.unit === 'Litre' ? money(num(x.quantity)) + ' L' : x.unit === 'Kg' ? money(num(x.quantity)) + ' Kg' : money(x.quantity) + ' ' + esc(x.unit || '')}</td>
       <td>${money(x.buying_price)}</td>
       <td>${money(x.wholesale_price_bif ?? 0)}</td>
       <td>${money(x.minimum_wholesale_quantity ?? 1)}</td>
