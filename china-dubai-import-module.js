@@ -216,9 +216,7 @@ function getItemSupplier(item) {
 }
 
 function validateSuppliers() {
-  if (!suppliers.length) {
-    throw new Error('Ajoutez au moins un fournisseur.');
-  }
+  suppliers.forEach(function (supplier, index) {
 
   suppliers.forEach(function (supplier, index) {
     if (!String(supplier.supplier_name || '').trim()) {
