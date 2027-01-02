@@ -229,9 +229,7 @@ function validateSuppliers() {
 
 
 function validateItems() {
-  if (!items.length) {
-    throw new Error('Ajoutez au moins un article.');
-  }
+  items.forEach(function (item, index) {
 
   items.forEach(function (item, index) {
     if (!String(item.item_name || '').trim()) {
