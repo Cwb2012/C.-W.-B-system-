@@ -1228,8 +1228,16 @@ async function saveShipment() {
     validateSuppliers();
     validateItems();
 
-    const rates = getShipmentExchangeRates();
-    const landed = calculateShipmentLandedCosts();
+    // Un dossier vide n'a pas encore besoin de taux de change.
+const hasFinancialData = items.length > 0 || costs.length > 0;
+
+const rates = hasFinancialData
+  ? getShipmentExchangeRates()
+  : { usd_to_bif: 0, rmb_to_usd: 0, obr_usd_to_bif: 0 };
+
+const landed = items.length
+  ? calculateShipmentLandedCosts()
+  : null;
 
     const userResult = await db.auth.getUser();
 
