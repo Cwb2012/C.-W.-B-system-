@@ -227,7 +227,6 @@ suppliers.forEach(function (supplier, index) {
 
 
 function validateItems() {
-  items.forEach(function (item, index) {
 
   items.forEach(function (item, index) {
     if (!String(item.item_name || '').trim()) {
