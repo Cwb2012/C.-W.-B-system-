@@ -2788,9 +2788,9 @@ function renderDocuments() {
   container.innerHTML = currentDocuments.length
     ? currentDocuments.map(function (doc) {
         const canAnalyze =
-          doc.document_type === 'Proforma Invoice' ||
-          doc.document_type === 'Supplier Invoice';
-
+  doc.document_type === 'Proforma Invoice' ||
+  doc.document_type === 'Supplier Invoice' ||
+  doc.document_type === 'Sales Order';
         return `
           <div class="cdi-card">
             <strong>${escapeHTML(doc.original_name || doc.document_type)}</strong>
