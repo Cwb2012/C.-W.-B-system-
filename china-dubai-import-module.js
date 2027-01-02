@@ -2562,6 +2562,7 @@ function buildUI() {
   <option value="OBR Declaration">OBR Declaration — Déclaration douanière</option>
   <option value="Transport Document">Transport Document — Document de transport</option>
   <option value="Supplier Invoice">Supplier Invoice — Facture fournisseur définitive</option>
+  <option value="Sales Order">Sales Order — Commande fournisseur</option>
   <option value="Payment Receipt">Payment Receipt — Preuve de paiement</option>
   <option value="Other Import Document">Other — Autre document d’importation</option>
 </select>
@@ -3692,6 +3693,7 @@ function buildCDIInterface() {
   <option value="OBR Declaration">OBR Declaration — Déclaration douanière</option>
   <option value="Transport Document">Transport Document — Document de transport</option>
   <option value="Supplier Invoice">Supplier Invoice — Facture fournisseur définitive</option>
+  <option value="Sales Order">Sales Order — Commande fournisseur</option>
   <option value="Payment Receipt">Payment Receipt — Preuve de paiement</option>
   <option value="Other Import Document">Other — Autre document d’importation</option>
 </select>
