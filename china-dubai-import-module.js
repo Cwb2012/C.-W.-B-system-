@@ -4995,6 +4995,7 @@ function initializeChinaDubaiImport() {
 
   initialized = true;
   clearCDIForm();
+  loadAndRenderShipmentList();
 }
 
 window.cwbInitChinaDubaiImport = initializeChinaDubaiImport;
