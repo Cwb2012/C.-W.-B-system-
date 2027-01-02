@@ -216,9 +216,7 @@ function getItemSupplier(item) {
 }
 
 function validateSuppliers() {
-  suppliers.forEach(function (supplier, index) {
-
-  suppliers.forEach(function (supplier, index) {
+suppliers.forEach(function (supplier, index) {
     if (!String(supplier.supplier_name || '').trim()) {
       throw new Error(
         'Le nom du fournisseur ' + (index + 1) + ' est obligatoire.'
