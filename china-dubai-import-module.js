@@ -4112,7 +4112,81 @@ async function performCDISearch() {
   }).join('');
 }
 async function handleCDIClick(event) {
+  const removeItemButton = event.target.closest('[data-cdi-remove-item]');
 
+  if (removeItemButton) {
+    const index = Number(removeItemButton.dataset.cdiRemoveItem);
+    const item = items[index];
+
+    if (!item) return;
+    if (!confirm('Voulez-vous vraiment supprimer cet article ?')) return;
+
+    try {
+      if (currentShipmentId && item.db_id) {
+        const db = getCDIDatabase();
+
+        const shipmentResult = await db
+          .from(TABLES.shipments)
+          .select('id,status')
+          .eq('id', currentShipmentId)
+          .single();
+
+        if (shipmentResult.error) throw shipmentResult.error;
+
+        if (String(shipmentResult.data.status || 'Draft').toLowerCase() !== 'draft') {
+          throw new Error('Suppression refusée : expédition non-Draft.');
+        }
+
+        const itemResult = await db
+          .from(TABLES.items)
+          .select('id,status,stock_received_at,product_id')
+          .eq('id', item.db_id)
+          .eq('shipment_id', currentShipmentId)
+          .single();
+
+        if (itemResult.error) throw itemResult.error;
+
+        const row = itemResult.data;
+
+        if (
+          String(row.status || 'Draft').toLowerCase() !== 'draft' ||
+          row.stock_received_at ||
+          row.product_id
+        ) {
+          throw new Error('Suppression refusée : article arrivé ou déjà enregistré dans l’Inventaire.');
+        }
+
+        const deleteResult = await db
+          .from(TABLES.items)
+          .delete()
+          .eq('id', item.db_id)
+          .eq('shipment_id', currentShipmentId)
+          .select('id')
+          .maybeSingle();
+
+        if (deleteResult.error) throw deleteResult.error;
+        if (!deleteResult.data) {
+          throw new Error('Suppression non confirmée par la base de données.');
+        }
+      }
+
+      items.splice(index, 1);
+      renderItems();
+      renderCalculation();
+      alert('Article supprimé avec succès.');
+
+    } catch (error) {
+      console.error('CDI remove item error:', error);
+      alert('Suppression impossible : ' + (error.message || 'Erreur inconnue'));
+    }
+
+    return;
+  }
+
+  const button = event.target.closest('[data-action]');
+  if (!button) return;
+
+  const action = button.dataset.action;
    
   if (action === 'save-smart-import-line') {
     const lineId = button.dataset.lineId;
