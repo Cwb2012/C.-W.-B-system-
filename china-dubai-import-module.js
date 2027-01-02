@@ -3994,9 +3994,9 @@ function renderDocuments(documents) {
 
   list.innerHTML = (documents || []).map(function (doc) {
     const canAnalyze =
-      doc.document_type === 'Proforma Invoice' ||
-      doc.document_type === 'Supplier Invoice';
-
+  doc.document_type === 'Proforma Invoice' ||
+  doc.document_type === 'Supplier Invoice' ||
+  doc.document_type === 'Sales Order';
     return `
       <div style="border-bottom:1px solid #aaa;padding:8px">
         <strong>${escapeHTML(doc.original_name || doc.document_type || 'Document')}</strong>
