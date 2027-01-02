@@ -2146,6 +2146,13 @@ function printShipment() {
     alert('Aucune expédition chargée à imprimer.');
     return;
   }
+     if (!items.length) {
+    alert(
+      'Ce dossier ne contient aucun article.' +
+      '\nAjoutez des articles avant d’imprimer le rapport financier.'
+    );
+    return;
+  }
 
   try {
     const rates = getShipmentExchangeRates();
