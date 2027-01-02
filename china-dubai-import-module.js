@@ -4217,10 +4217,7 @@ async function handleCDIClick(event) {
     }
 
     if (action === 'save') {
-      if (currentShipmentId) {
-        throw new Error('Ce dossier est déjà enregistré. Utilisez NOUVELLE EXPÉDITION pour créer un autre dossier.');
-      }
-
+      
       if (isSaving) return;
 
       button.disabled = true;
