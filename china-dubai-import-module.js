@@ -4064,17 +4064,30 @@ function clearCDIForm() {
   });
 
   const today = new Date().toISOString().slice(0, 10);
-  document.getElementById('cdiShipmentDate').value = today;
-  document.getElementById('cdiSourceCountry').value = 'China';
-  document.getElementById('cdiSupplierCurrency').value = 'USD';
-  document.getElementById('cdiItemCurrency').value = 'USD';
-  document.getElementById('cdiCostCurrency').value = 'BIF';
-  document.getElementById('cdiItemUnit').value = 'pieces';
-  
 
-  document.getElementById('cdiCalculationResult').innerHTML = '';
-  document.getElementById('cdiDocumentsList').innerHTML = '';
+const shipmentDate = document.getElementById('cdiShipmentDate');
+if (shipmentDate) shipmentDate.value = today;
 
+const sourceCountry = document.getElementById('cdiSourceCountry');
+if (sourceCountry) sourceCountry.value = 'China';
+
+const supplierCurrency = document.getElementById('cdiSupplierCurrency');
+if (supplierCurrency) supplierCurrency.value = 'USD';
+
+const itemCurrency = document.getElementById('cdiItemCurrency');
+if (itemCurrency) itemCurrency.value = 'USD';
+
+const costCurrency = document.getElementById('cdiCostCurrency');
+if (costCurrency) costCurrency.value = 'BIF';
+
+const itemUnit = document.getElementById('cdiItemUnit');
+if (itemUnit) itemUnit.value = 'pieces';
+
+const calculationResult = document.getElementById('cdiCalculationResult');
+if (calculationResult) calculationResult.innerHTML = '';
+
+const documentsList = document.getElementById('cdiDocumentsList');
+if (documentsList) documentsList.innerHTML = '';
   setCDILocked(false);
   renderSuppliers();
   renderItems();
