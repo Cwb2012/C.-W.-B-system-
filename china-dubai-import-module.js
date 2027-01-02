@@ -1519,18 +1519,26 @@ item.db_id = itemResult.data.id;
 
     cdiEditMode = false;
 
-    alert(
-      (isEditing
-        ? 'Expédition modifiée avec succès.'
-        : 'Expédition enregistrée avec succès.') +
-      '\nNuméro : ' +
-      (shipment.shipment_number || shipment.id) +
-      '\nCoût total calculé : ' +
-      landed.total_landed_usd.toFixed(2) + ' USD' +
-      '\nÉquivalent : ' +
-      landed.total_landed_bif.toLocaleString() + ' BIF'
-    );
+    let successMessage =
+  (isEditing
+    ? 'Expédition modifiée avec succès.'
+    : 'Expédition enregistrée avec succès.') +
+  '\nNuméro : ' +
+  (shipment.shipment_number || shipment.id);
 
+if (landed) {
+  successMessage +=
+    '\nCoût total calculé : ' +
+    landed.total_landed_usd.toFixed(2) + ' USD' +
+    '\nÉquivalent : ' +
+    landed.total_landed_bif.toLocaleString() + ' BIF';
+} else {
+  successMessage +=
+    '\nAucun article pour le moment.' +
+    '\nVous pouvez ajouter des articles manuellement ou archiver une facture pour Smart Import.';
+}
+
+alert(successMessage);
     return shipment;
 
   } catch (error) {
