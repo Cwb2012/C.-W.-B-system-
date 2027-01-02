@@ -2782,13 +2782,33 @@ function renderDocuments() {
 
   container.innerHTML = currentDocuments.length
     ? currentDocuments.map(function (doc) {
+        const canAnalyze =
+          doc.document_type === 'Proforma Invoice' ||
+          doc.document_type === 'Supplier Invoice';
+
         return `
           <div class="cdi-card">
             <strong>${escapeHTML(doc.original_name || doc.document_type)}</strong>
             <p>${escapeHTML(doc.document_type || 'Document')}</p>
-            <button type="button" data-cdi-open-document="${escapeHTML(doc.document_path)}">
+
+            <button type="button"
+              data-cdi-open-document="${escapeHTML(doc.document_path)}">
               OUVRIR
             </button>
+
+            ${canAnalyze ? `
+              <button type="button"
+                data-action="view-smart-import"
+                data-document-id="${escapeHTML(doc.id)}">
+                VOIR L’ANALYSE EXISTANTE
+              </button>
+
+              <button type="button"
+                data-action="analyze-document"
+                data-document-id="${escapeHTML(doc.id)}">
+                ANALYSER AVEC SMART IMPORT
+              </button>
+            ` : ''}
           </div>
         `;
       }).join('')
