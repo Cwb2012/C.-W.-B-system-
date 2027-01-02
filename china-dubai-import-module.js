@@ -2059,9 +2059,11 @@ async function uploadShipmentDocument(
   company_cost_id: null,
   document_type: documentType,
   document_role:
-    documentType === 'Proforma Invoice' ||
-    documentType === 'Supplier Invoice'
-      ? 'SUPPLIER_INVOICE'
+  documentType === 'Proforma Invoice' ||
+  documentType === 'Supplier Invoice'
+    ? 'SUPPLIER_INVOICE'
+    : documentType === 'Sales Order'
+      ? 'SALES_ORDER'
       : documentType === 'Packing List'
         ? 'PACKING_LIST'
         : documentType === 'OBR Declaration'
