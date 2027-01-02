@@ -1688,15 +1688,12 @@ async function receiveItem(itemId) {
         item => item.item_name
       ).filter(Boolean);
 
-      const supplierNames = [...new Set(
-        shipmentItems.map(function (item) {
-          const supplier = allSuppliers.find(
-            row => row.id === item.supplier_id
-          );
-          return supplier ? supplier.supplier_name : '';
-        }).filter(Boolean)
+            const supplierNames = [...new Set(
+        allSuppliers
+          .filter(row => row.shipment_id === shipment.id)
+          .map(row => row.supplier_name)
+          .filter(Boolean)
       )];
-
       const quantity = shipmentItems.reduce(
         (sum, item) => sum + safeNumber(item.total_quantity), 0
       );
