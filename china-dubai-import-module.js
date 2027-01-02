@@ -1112,7 +1112,7 @@ function getCDIDatabase() {
     'Rôle : ' + (data.role_id ?? 'inconnu') + '\n' +
     'Clé OpenAI : ' +
     (data.openai_secret_configured ? 'configurée' : 'absente') +
-    '\nLecture OCR : pas encore activée.'
+    '\nLecture OCR : service disponible.'
   );
 }
    
