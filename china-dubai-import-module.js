@@ -3734,6 +3734,7 @@ function cdiFormat(value) {
   });
 }
 
+
 function renderSuppliers() {
   const list = document.getElementById('cdiSuppliersList');
   const select = document.getElementById('cdiItemSupplier');
@@ -3741,22 +3742,78 @@ function renderSuppliers() {
 
   if (!list || !select || !documentSelect) return;
 
+  const readOnly = Boolean(currentShipmentId) && !cdiEditMode;
+
   list.innerHTML = suppliers.map(function (supplier, index) {
     return `
-      <div style="border:1px solid #aaa;padding:9px;margin:8px 0;border-radius:6px">
-        <strong>Fournisseur ${index + 1} : ${escapeHTML(supplier.supplier_name)}</strong>
-        <p>Contact : ${escapeHTML(supplier.contact_details)}</p>
-        <p>Facture : ${escapeHTML(supplier.invoice_reference)}</p>
-        <p>Devise : ${escapeHTML(supplier.currency)}</p>
-        <p>${escapeHTML(supplier.notes)}</p>
+      <div class="cdi-card">
+        <h3>Fournisseur ${index + 1}</h3>
+
+        ${cdiField(
+          'Nom du fournisseur',
+          'cdiSupplierName' + index,
+          supplier.supplier_name,
+          'text',
+          `data-cdi-list="suppliers" data-cdi-index="${index}" data-cdi-field="supplier_name" ${readOnly ? 'disabled' : ''}`
+        )}
+
+        ${cdiField(
+          'Contact / adresse',
+          'cdiSupplierContact' + index,
+          supplier.contact_details,
+          'text',
+          `data-cdi-list="suppliers" data-cdi-index="${index}" data-cdi-field="contact_details" ${readOnly ? 'disabled' : ''}`
+        )}
+
+        ${cdiField(
+          'Référence facture fournisseur',
+          'cdiSupplierInvoice' + index,
+          supplier.invoice_reference,
+          'text',
+          `data-cdi-list="suppliers" data-cdi-index="${index}" data-cdi-field="invoice_reference" ${readOnly ? 'disabled' : ''}`
+        )}
+
+        <label class="cdi-field">
+          <span>Devise facture</span>
+          <select
+            id="cdiSupplierCurrency${index}"
+            data-cdi-list="suppliers"
+            data-cdi-index="${index}"
+            data-cdi-field="currency"
+            ${readOnly ? 'disabled' : ''}
+          >
+            ${CURRENCIES.map(function (currency) {
+              return `<option value="${currency}" ${currency === supplier.currency ? 'selected' : ''}>${currency}</option>`;
+            }).join('')}
+          </select>
+        </label>
+
+        <label class="cdi-field">
+          <span>Notes</span>
+          <textarea
+            data-cdi-list="suppliers"
+            data-cdi-index="${index}"
+            data-cdi-field="notes"
+            ${readOnly ? 'disabled' : ''}
+          >${escapeHTML(supplier.notes)}</textarea>
+        </label>
       </div>
     `;
-}).join('');
+  }).join('');
 
-  select.innerHTML = '<option value="">Choisir un fournisseur</option>' +
+  const previousSupplier = select.value;
+
+  select.innerHTML =
+    '<option value="">Choisir un fournisseur</option>' +
     suppliers.map(function (supplier, index) {
-      return `<option value="${index}">${escapeHTML(supplier.supplier_name)}</option>`;
+      return `<option value="${index}">${escapeHTML(supplier.supplier_name || 'Fournisseur ' + (index + 1))}</option>`;
     }).join('');
+
+  if ([...select.options].some(option => option.value === previousSupplier)) {
+    select.value = previousSupplier;
+  }
+
+  const previousDocumentSupplier = documentSelect.value;
 
   documentSelect.innerHTML =
     '<option value="">Document général de l’expédition</option>' +
@@ -3765,7 +3822,12 @@ function renderSuppliers() {
         ? `<option value="${escapeHTML(supplier.db_id)}">${escapeHTML(supplier.supplier_name)}</option>`
         : '';
     }).join('');
+
+  if ([...documentSelect.options].some(option => option.value === previousDocumentSupplier)) {
+    documentSelect.value = previousDocumentSupplier;
+  }
 }
+
 
 function renderItems() {
   if (cdiEditMode) {
